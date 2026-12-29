@@ -52,24 +52,6 @@ modal.addEventListener('click',e=>{
   el.textContent=titulo(dados[id])||'—';
 });
 
-(function(){
-  const campo=id=>$(id)?.closest('.f');
-  const ids=['congregacao','funcaoCongregacao','setor','endCong','bairroCong','cidadeCong'];
-  const ordem=ids.map(campo).filter(Boolean);
-  if(ordem.length<6)return;
-  const corpo=ordem[0].parentNode;
-  corpo.querySelectorAll('.quebra').forEach(q=>q.remove());
-  const quebra=document.createElement('div');
-  quebra.className='quebra';
-  corpo.appendChild(ordem[0]);
-  corpo.appendChild(ordem[1]);
-  corpo.appendChild(quebra);
-  ordem.slice(2).forEach(f=>corpo.appendChild(f));
-  ordem[0].className='f c5';
-  ordem[1].className='f c5';
-  ordem[2].className='f curto';
-})();
-
 const campos=[...document.querySelectorAll('#form input')];
 
 function mascaraData(v){
@@ -97,7 +79,6 @@ campos.forEach(inp=>{
 
 const listas=new Map();
 function montarLista(inp,opcoes,aoEscolher){
-  inp.placeholder='Digite para pesquisar...';
   inp.autocomplete='off';
   let menu=listas.get(inp)?.menu;
   if(!menu){
@@ -172,12 +153,45 @@ async function carregarCongregacoes(){
 }
 carregarCongregacoes();
 
+$('cep').addEventListener('input',async()=>{
+  let v=$('cep').value.replace(/\D/g,'').slice(0,8);
+  $('cep').value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
+  dados.cep=$('cep').value;
+  if(v.length!==8)return;
+  try{
+    const r=await fetch('https://viacep.com.br/ws/'+v+'/json/');
+    const j=await r.json();
+    if(j.erro)return;
+    const preencher=(id,valor)=>{
+      if(!valor)return;
+      $(id).value=valor;
+      dados[id]=valor;
+    };
+    preencher('endereco',j.logradouro);
+    preencher('bairro',j.bairro);
+    preencher('cidade',j.localidade);
+    preencher('complemento',j.complemento);
+    salvar();
+    $('numero').focus();
+  }catch(e){}
+});
+
 function progresso(){
+  const casado=$('estadoCivil').value.trim().toUpperCase()==='CASADO';
+  $('dataCasamento').disabled=!casado;
+  $('nomeConjuge').disabled=!casado;
+  $('conjugeCrente').disabled=!casado;
+  if(!casado){
+    $('dataCasamento').value=''; dados.dataCasamento='';
+    $('nomeConjuge').value=''; dados.nomeConjuge='';
+    $('conjugeCrente').value=''; dados.conjugeCrente='';
+  }
   const cheios=campos.filter(i=>i.value.trim()).length;
   const pct=Math.round(cheios/campos.length*100);
   $('barra').style.width=pct+'%';
   $('progressoTxt').textContent=`${cheios} de ${campos.length} campos preenchidos • ${pct}%`;
 }
+
 function salvar(){
   localStorage.setItem('fichaObreiro',JSON.stringify(dados));
   progresso();
