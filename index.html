@@ -20,31 +20,30 @@
   <p id="progressoTxt"></p>
 
   <form id="form">
-  <details open><summary>Codificação</summary><div class="corpo">
+  <details open><summary>Codificação, Integração e Congregação</summary>
+    <h3>Codificação</h3><div class="corpo">
     <div class="f curto"><label>Matrícula local</label><input id="matriculaLocal" maxlength="6"></div>
     <div class="f curto"><label>IEADMI</label><input id="matIeadmi" maxlength="6"></div>
     <div class="f curto"><label>COMADEBG</label><input id="matComadebg" maxlength="6"></div>
     <div class="f curto"><label>CGADB</label><input id="matCgab" maxlength="6"></div>
     <div class="f c4"><label>Observação das matrículas</label><input id="obsMatriculas"></div>
-  </div></details>
-
-  <details open><summary>Integração</summary><div class="corpo">
+    </div>
+    <h3>Integração</h3><div class="corpo">
     <div class="f curto"><label>Recebido?</label><input id="recebido" class="lista" data-opcoes="Sim|Não"></div>
-    <div class="f c10" data-grupo="integracao"><label>Denominação que pertencia</label><input id="denomPertencia"></div>
-    <div class="f c4" data-grupo="integracao"><label>Meio de recebimento</label><input id="meioRecebimento" class="lista" data-opcoes="Aclamação|Carta"></div>
-    <div class="f d10" data-grupo="integracao"><label>Data do recebimento</label><input id="dataRecebimento" class="data"></div>
-    <div class="f c5" data-grupo="integracao"><label>Função em exercício</label><input id="funcaoIntegracao" class="lista" data-opcoes="Pastor|Presbítero|Diácono|Dirigente|Coordenador|Secretário|Evangelista|Missionário|Auxiliar|Superintendente|Tesoureiro|Vice-dirigente"></div>
-  </div></details>
-
-  <details><summary>Congregação</summary><div class="corpo">
+    <div class="f c10"><label>Denominação que pertencia</label><input id="denomPertencia"></div>
+    <div class="f c4"><label>Meio de recebimento</label><input id="meioRecebimento" class="lista" data-opcoes="Aclamação|Carta"></div>
+    <div class="f d10"><label>Data do recebimento</label><input id="dataRecebimento" class="data"></div>
+    <div class="f c5"><label>Função em exercício</label><input id="funcaoIntegracao" class="lista" data-opcoes="Pastor|Presbítero|Diácono|Dirigente|Coordenador|Secretário|Evangelista|Missionário|Auxiliar|Superintendente|Tesoureiro|Vice-dirigente"></div>
+    </div>
+    <h3>Congregação</h3><div class="corpo">
     <div class="f c5"><label>Congregação</label><input id="congregacao"></div>
     <div class="f c2"><label>Setor</label><input id="setor"></div>
-    <div class="f c5"><label>Local (filial em outra cidade)</label><input id="localFilial"></div>
     <div class="f c5"><label>Endereço</label><input id="endCong"></div>
     <div class="f c4"><label>Bairro</label><input id="bairroCong"></div>
     <div class="f c3"><label>Cidade</label><input id="cidadeCong"></div>
     <div class="f largo"><label>Função na congregação</label><input id="funcaoCongregacao" class="lista" data-opcoes="Pastor|Presbítero|Diácono|Dirigente|Coordenador|Secretário|Evangelista|Missionário|Auxiliar|Superintendente|Tesoureiro|Vice-dirigente"></div>
-  </div></details>
+    </div>
+  </details>
 
   <details><summary>Dados pessoais</summary><div class="corpo">
     <div class="f largo"><label>Nome completo, sem abreviações</label><input id="nome"></div>
@@ -58,11 +57,11 @@
     <div class="f c3"><label>Título de eleitor</label><input id="tituloEleitor" inputmode="numeric"></div>
     <div class="f c4"><label>WhatsApp</label><input id="whatsapp" inputmode="tel"></div>
     <div class="f c4"><label>Estado civil</label><input id="estadoCivil" class="lista" data-opcoes="Casado|Viúvo|Solteiro|Divorciado|Separado"></div>
-    <div class="f d10" data-grupo="casado"><label>Data do casamento</label><input id="dataCasamento" class="data"></div>
-    <div class="f c8" data-grupo="casado"><label>Nome do cônjuge, sem abreviações</label><input id="nomeConjuge"></div>
-    <div class="f curto" data-grupo="casado"><label>Cônjuge crente?</label><input id="conjugeCrente" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f d10"><label>Data do casamento</label><input id="dataCasamento" class="data"></div>
+    <div class="f c8"><label>Nome do cônjuge, sem abreviações</label><input id="nomeConjuge"></div>
+    <div class="f curto"><label>Cônjuge crente?</label><input id="conjugeCrente" class="lista" data-opcoes="Sim|Não"></div>
     <div class="f curto"><label>Tem filhos?</label><input id="filhos" class="lista" data-opcoes="Sim|Não"></div>
-    <div class="f c2" data-grupo="filhos"><label>Quantos filhos?</label><input id="qtdFilhos" type="number"></div>
+    <div class="f c2"><label>Quantos filhos?</label><input id="qtdFilhos" type="number"></div>
     <div class="f curto"><label>Parentes crentes?</label><input id="parentesCrentes" class="lista" data-opcoes="Sim|Não"></div>
     <div class="f c4"><label>Profissão</label><input id="profissao"></div>
     <div class="f c5"><label>Local de trabalho</label><input id="localTrabalho"></div>
@@ -85,7 +84,7 @@
   <details><summary>Formação</summary><div class="corpo">
     <div class="f largo"><label>Grau de escolaridade</label><input id="escolaridade" class="lista" data-opcoes="Fundamental incompleto|Fundamental completo|Médio incompleto|Médio completo|Superior incompleto|Superior completo|Mestrado|Doutorado"></div>
     <div class="f c4"><label>Curso teológico</label><input id="cursoTeologico" class="lista" data-opcoes="Sim|Não|Cursando"></div>
-    <div class="f c4" data-grupo="teologico"><label>Grau do curso</label><input id="grauTeologico" class="lista" data-opcoes="Básico|Médio|Avançado|Bacharel"></div>
+    <div class="f c4"><label>Grau do curso</label><input id="grauTeologico" class="lista" data-opcoes="Básico|Médio|Avançado|Bacharel"></div>
     <div class="f largo"><label>Formação / especialização</label><input id="especializacao"></div>
   </div></details>
 
