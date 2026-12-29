@@ -57,7 +57,7 @@ details h3:first-of-type{border-top:none;padding-top:0;margin-top:2px}
 .f:has(#nomeConjuge){flex:1 1 100%}
 .f:has(#filhos,#qtdFilhos,#parentesCrentes){flex:0 0 92px}
 .f:has(#escolaridade,#cursoTeologico,#grauTeologico,#especializacao){flex:1 1 0}
-.f:has(#congregacao){flex:1 1 100%}
+.f:has(#congregacao){flex:2 1 0}
 .f:has(#funcaoCongregacao,#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
 /* ===== FIM DOS TAMANHOS ===== */
 
@@ -68,8 +68,9 @@ padding:1px 8px;font:inherit;font-size:13px;font-weight:600;color:#1f2937;outlin
 input.lista,#congregacao{text-transform:uppercase}
 input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
 input:disabled{opacity:.45;background:#e3eaf3}
-.valor{background:none;border:none;box-shadow:none;height:auto;
-font-size:11px;font-weight:800;color:#0f2a4a;padding:1px 0;
+.valor{height:30px;display:flex;align-items:center;
+border:1px solid #d3dde9;border-radius:10px;background:#eef3f9;
+padding:1px 8px;font-size:12px;font-weight:800;color:#0f2a4a;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .listaWrap{position:relative}
 .listaMenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:#fff;
@@ -139,6 +140,7 @@ box-shadow:0 22px 50px rgba(15,42,74,.35)}
   .f:has(#nome,#email,#escolaridade,#especializacao){flex:1 1 100%}
   label{font-size:10px}
   input{height:32px;padding:1px 10px;font-size:13px}
+  .valor{height:32px;padding:1px 10px}
   .foto{width:86px;height:104px}
   summary{padding:13px 18px}
   .rodape{left:14px;right:14px;bottom:12px;gap:10px;padding:10px}
@@ -157,9 +159,15 @@ box-shadow:0 22px 50px rgba(15,42,74,.35)}
   .f:has(#escolaridade){flex:1 1 230px}
   .f:has(#cursoTeologico,#grauTeologico){flex:1 1 130px}
   .f:has(#especializacao){flex:1 1 190px}
-  .f:has(#congregacao){flex:1 1 100%}
+  .f:has(#congregacao){flex:2 1 0}
   .f:has(#funcaoCongregacao,#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
-  .f:has(#cidadeConversao){flex:1 1 160px}
+  .f:has(#endCong){flex:1 1 260px}
+  .f:has(#bairroCong,#cidadeCong){flex:1 1 150px}
+  .f:has(#diaConversao,#batAguas,#batEspiritoSanto){flex:0 0 96px}
+  .f:has(#lerBiblia){flex:0 0 92px}
+  .f:has(#denomConversao){flex:1 1 120px}
+  .f:has(#cidadeConversao){flex:1 1 100px}
+  .f:has(#dizimista,#ofertaMissoes,#ofertanteMilho){flex:0 0 84px}
 }
 
 @media(min-width:1100px){
@@ -174,3 +182,10 @@ box-shadow:0 22px 50px rgba(15,42,74,.35)}
 }
 
 @media print{.rodape,.barra,#progressoTxt,.modalFundo{display:none}body{background:#fff;padding:0}details{box-shadow:none;break-inside:avoid}}
+
+.f{gap:1px}
+label{line-height:1.1}
+.corpo{row-gap:5px;column-gap:8px}
+@media(min-width:700px){
+  .corpo{row-gap:6px;column-gap:10px}
+}
