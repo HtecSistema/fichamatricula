@@ -1,0 +1,62 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Inter,-apple-system,"Segoe UI",Arial,sans-serif;color:#1f2937;
+background:linear-gradient(160deg,#dbe7f5,#eef2f7 45%,#cfdff2);background-attachment:fixed;padding:14px 14px 110px}
+.wrap{max-width:980px;margin:auto}
+.top{background:linear-gradient(120deg,#0f2a4a,#1d4e89 70%,#2563eb);color:#fff;border-radius:20px;
+padding:20px;box-shadow:0 14px 32px rgba(15,42,74,.30);display:flex;gap:16px;align-items:center}
+.foto{width:86px;height:104px;flex:none;border:2px dashed rgba(255,255,255,.55);border-radius:14px;
+display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:800;
+cursor:pointer;overflow:hidden;background:rgba(255,255,255,.10)}
+.foto img{width:100%;height:100%;object-fit:cover}
+.top small{opacity:.75;font-weight:700;letter-spacing:1px}
+.top h1{margin:4px 0;font-size:24px;letter-spacing:.5px}
+.top p{margin:0;opacity:.85;font-size:13px}
+.barra{height:8px;background:#c7d8ec;border-radius:99px;margin:16px 2px 6px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a3a8a,#1555d6);border-radius:99px;transition:width .3s}
+#progressoTxt{font-size:12px;font-weight:800;color:#5b6b7f;margin:0 2px 12px}
+details{background:linear-gradient(150deg,#f4f7fb,#e3eaf3 55%,#d7e3f1);border:1px solid #c9d8ea;
+border-radius:20px;margin-top:12px;box-shadow:0 12px 28px rgba(15,42,74,.13)}
+summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:900;color:#0f2a4a;border-radius:20px;
+display:flex;justify-content:space-between;align-items:center;font-size:15px}
+details[open] summary{border-radius:20px 20px 0 0}
+summary::-webkit-details-marker{display:none}
+summary span{background:#0f2a4a;color:#fff;font-size:11px;padding:4px 10px;border-radius:99px}
+.corpo{padding:4px 16px 18px;display:flex;flex-wrap:wrap;gap:12px 10px;position:relative;z-index:2}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0;flex:0 1 300px}
+.largo{flex:1 1 100%}
+.c2{flex:0 1 92px}.c3{flex:0 1 170px}.c4{flex:0 1 220px}.c5{flex:0 1 280px}
+.c7{flex:1 1 340px}.c8{flex:1 1 400px}.c9{flex:1 1 460px}.c10{flex:1 1 520px}
+.curto{flex:0 0 118px}
+.d10{flex:0 0 152px}
+label{font-size:11px;font-weight:800;color:#5b6b7f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input{width:100%;height:46px;border:1px solid #d3dde9;border-radius:14px;background:#fbfcfe;
+padding:3px 13px;font:inherit;font-size:15px;font-weight:600;color:#1f2937;outline:none}
+input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.listaWrap{position:relative}
+.listaMenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:#fff;
+border:1px solid #c9d8ea;border-radius:14px;box-shadow:0 18px 40px rgba(15,42,74,.25);
+max-height:240px;overflow:auto;padding:6px;display:none}
+.listaMenu.aberta{display:block}
+.listaMenu button{display:block;width:100%;text-align:left;border:none;background:none;cursor:pointer;
+padding:11px 12px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;color:#1f2937}
+.listaMenu button:hover,.listaMenu button.marcada{background:#e3eaf3;color:#0f2a4a}
+.listaMenu .vazio{padding:11px 12px;font-size:13px;font-weight:700;color:#5b6b7f}
+.rodape{position:fixed;left:14px;right:14px;bottom:12px;max-width:980px;margin:auto;display:flex;gap:10px;z-index:60;
+background:rgba(238,243,249,.92);backdrop-filter:blur(8px);padding:10px;border-radius:20px;border:1px solid #c9d8ea}
+.rodape button{flex:1;height:52px;border-radius:14px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+#btnSalvar{background:linear-gradient(90deg,#0a3a8a,#1555d6);color:#fff;border:1px solid #0a3a8a;box-shadow:0 5px 0 #06265c}
+#btnLimpar{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#b91c1c;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
+#btnImprimir{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0f2a4a;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
+@media(max-width:600px){
+  .corpo{gap:10px 8px;padding:4px 12px 14px}
+  .f{flex:1 1 150px}
+  .c2{flex:0 1 82px}.c3{flex:1 1 150px}.c4,.c5{flex:1 1 160px}
+  .c7,.c8,.c9,.c10{flex:1 1 100%}
+  .curto{flex:0 0 108px}
+  .d10{flex:0 0 142px}
+  label{font-size:10px}
+  input{height:42px;font-size:14px;padding:3px 10px}
+  .top h1{font-size:20px}
+  summary{padding:14px}
+}
+@media print{.rodape,.barra,#progressoTxt{display:none}body{background:#fff;padding:0}details{box-shadow:none;break-inside:avoid}}

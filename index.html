@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha de Cadastro de Obreiros</title>
+<link rel="stylesheet" href="fichamat.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <label class="foto" id="fotoBox">📷<br>Foto<input type="file" id="foto" accept="image/*" hidden></label>
+    <div>
+      <small>IEADMI • PARAGOMINAS</small>
+      <h1>Ficha de Cadastro de Obreiros</h1>
+      <p>Preencha por partes. O rascunho fica salvo neste aparelho.</p>
+    </div>
+  </header>
+  <div class="barra"><i id="barra"></i></div>
+  <p id="progressoTxt"></p>
+
+  <form id="form">
+  <details open><summary>Codificação</summary><div class="corpo">
+    <div class="f curto"><label>Matrícula local</label><input id="matriculaLocal" maxlength="6"></div>
+    <div class="f curto"><label>IEADMI</label><input id="matIeadmi" maxlength="6"></div>
+    <div class="f curto"><label>COMADEBG</label><input id="matComadebg" maxlength="6"></div>
+    <div class="f curto"><label>CGADB</label><input id="matCgab" maxlength="6"></div>
+    <div class="f c4"><label>Observação das matrículas</label><input id="obsMatriculas"></div>
+  </div></details>
+
+  <details open><summary>Integração</summary><div class="corpo">
+    <div class="f curto"><label>Recebido?</label><input id="recebido" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f c10" data-grupo="integracao"><label>Denominação que pertencia</label><input id="denomPertencia"></div>
+    <div class="f c4" data-grupo="integracao"><label>Meio de recebimento</label><input id="meioRecebimento" class="lista" data-opcoes="Aclamação|Carta"></div>
+    <div class="f d10" data-grupo="integracao"><label>Data do recebimento</label><input id="dataRecebimento" class="data"></div>
+    <div class="f c5" data-grupo="integracao"><label>Função em exercício</label><input id="funcaoIntegracao" class="lista" data-opcoes="Pastor|Presbítero|Diácono|Dirigente|Coordenador|Secretário|Evangelista|Missionário|Auxiliar|Superintendente|Tesoureiro|Vice-dirigente"></div>
+  </div></details>
+
+  <details><summary>Congregação</summary><div class="corpo">
+    <div class="f c5"><label>Congregação</label><input id="congregacao"></div>
+    <div class="f c2"><label>Setor</label><input id="setor"></div>
+    <div class="f c5"><label>Local (filial em outra cidade)</label><input id="localFilial"></div>
+    <div class="f c5"><label>Endereço</label><input id="endCong"></div>
+    <div class="f c4"><label>Bairro</label><input id="bairroCong"></div>
+    <div class="f c3"><label>Cidade</label><input id="cidadeCong"></div>
+    <div class="f largo"><label>Função na congregação</label><input id="funcaoCongregacao" class="lista" data-opcoes="Pastor|Presbítero|Diácono|Dirigente|Coordenador|Secretário|Evangelista|Missionário|Auxiliar|Superintendente|Tesoureiro|Vice-dirigente"></div>
+  </div></details>
+
+  <details><summary>Dados pessoais</summary><div class="corpo">
+    <div class="f largo"><label>Nome completo, sem abreviações</label><input id="nome"></div>
+    <div class="f d10"><label>Data de nascimento</label><input id="dataNascimento" class="data"></div>
+    <div class="f c3"><label>Sexo</label><input id="sexo" class="lista" data-opcoes="Masculino|Feminino"></div>
+    <div class="f c5"><label>Naturalidade</label><input id="naturalidade"></div>
+    <div class="f c2"><label>UF</label><input id="uf" maxlength="2"></div>
+    <div class="f c3"><label>CPF</label><input id="cpf" inputmode="numeric"></div>
+    <div class="f c3"><label>RG</label><input id="rg"></div>
+    <div class="f c3"><label>Órgão expedidor</label><input id="orgaoExpedidor"></div>
+    <div class="f c3"><label>Título de eleitor</label><input id="tituloEleitor" inputmode="numeric"></div>
+    <div class="f c4"><label>WhatsApp</label><input id="whatsapp" inputmode="tel"></div>
+    <div class="f c4"><label>Estado civil</label><input id="estadoCivil" class="lista" data-opcoes="Casado|Viúvo|Solteiro|Divorciado|Separado"></div>
+    <div class="f d10" data-grupo="casado"><label>Data do casamento</label><input id="dataCasamento" class="data"></div>
+    <div class="f c8" data-grupo="casado"><label>Nome do cônjuge, sem abreviações</label><input id="nomeConjuge"></div>
+    <div class="f curto" data-grupo="casado"><label>Cônjuge crente?</label><input id="conjugeCrente" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f curto"><label>Tem filhos?</label><input id="filhos" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f c2" data-grupo="filhos"><label>Quantos filhos?</label><input id="qtdFilhos" type="number"></div>
+    <div class="f curto"><label>Parentes crentes?</label><input id="parentesCrentes" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f c4"><label>Profissão</label><input id="profissao"></div>
+    <div class="f c5"><label>Local de trabalho</label><input id="localTrabalho"></div>
+    <div class="f c3"><label>Fone do trabalho</label><input id="foneTrabalho" inputmode="tel"></div>
+    <div class="f"><label>Nome do pai</label><input id="nomePai"></div>
+    <div class="f"><label>Nome da mãe</label><input id="nomeMae"></div>
+    <div class="f largo"><label>E-mail</label><input id="email" type="email"></div>
+  </div></details>
+
+  <details><summary>Residência</summary><div class="corpo">
+    <div class="f c3"><label>CEP</label><input id="cep" inputmode="numeric"></div>
+    <div class="f c7"><label>Endereço</label><input id="endereco"></div>
+    <div class="f c2"><label>Nº</label><input id="numero"></div>
+    <div class="f c4"><label>Bairro</label><input id="bairro"></div>
+    <div class="f c4"><label>Complemento</label><input id="complemento"></div>
+    <div class="f c4"><label>Cidade</label><input id="cidade"></div>
+    <div class="f c4"><label>Situação residencial</label><input id="situacaoResidencial" class="lista" data-opcoes="Próprio|Alugado|Cedido"></div>
+  </div></details>
+
+  <details><summary>Formação</summary><div class="corpo">
+    <div class="f largo"><label>Grau de escolaridade</label><input id="escolaridade" class="lista" data-opcoes="Fundamental incompleto|Fundamental completo|Médio incompleto|Médio completo|Superior incompleto|Superior completo|Mestrado|Doutorado"></div>
+    <div class="f c4"><label>Curso teológico</label><input id="cursoTeologico" class="lista" data-opcoes="Sim|Não|Cursando"></div>
+    <div class="f c4" data-grupo="teologico"><label>Grau do curso</label><input id="grauTeologico" class="lista" data-opcoes="Básico|Médio|Avançado|Bacharel"></div>
+    <div class="f largo"><label>Formação / especialização</label><input id="especializacao"></div>
+  </div></details>
+
+  <details><summary>Função eclesiástica e outras informações</summary><div class="corpo">
+    <div class="f c5"><label>Função hierárquica em exercício</label><input id="funcaoEclesiastica" class="lista" data-opcoes="Pastor|Evangelista|Presbítero|Missionário|Diácono|Auxiliar"></div>
+    <div class="f curto"><label>Lê a Bíblia?</label><input id="lerBiblia" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f d10"><label>Dia da conversão</label><input id="diaConversao" class="data"></div>
+    <div class="f c8"><label>Denominação da conversão</label><input id="denomConversao"></div>
+    <div class="f c4"><label>Cidade</label><input id="cidadeConversao"></div>
+    <div class="f d10"><label>Batismo nas águas</label><input id="batAguas" class="data"></div>
+    <div class="f d10"><label>Batismo no Espírito Santo</label><input id="batEspiritoSanto" class="data"></div>
+    <div class="f curto"><label>Dizimista?</label><input id="dizimista" class="lista" data-opcoes="Sim|Não"></div>
+    <div class="f curto"><label>Oferta de missões?</label><input id="ofertaMissoes" class="lista" data-opcoes="Sim|Não"></div>
+  </div></details>
+
+  <details><summary>Membralização ao corpo eclético</summary><div class="corpo">
+    <div class="f d10"><label>Auxiliar (data)</label><input id="dataAuxiliar" class="data"></div>
+    <div class="f c4"><label>Auxiliar (cidade)</label><input id="cidadeAuxiliar"></div>
+    <div class="f"><label>Auxiliar (denominação)</label><input id="denomAuxiliar"></div>
+    <div class="f d10"><label>Diaconato (data)</label><input id="dataDiaconato" class="data"></div>
+    <div class="f c4"><label>Diaconato (cidade)</label><input id="cidadeDiaconato"></div>
+    <div class="f"><label>Diaconato (denominação)</label><input id="denomDiaconato"></div>
+    <div class="f d10"><label>Presbítero (data)</label><input id="dataPresbitero" class="data"></div>
+    <div class="f c4"><label>Presbítero (cidade)</label><input id="cidadePresbitero"></div>
+    <div class="f"><label>Presbítero (denominação)</label><input id="denomPresbitero"></div>
+    <div class="f d10"><label>Missionário (data)</label><input id="dataMissionario" class="data"></div>
+    <div class="f c4"><label>Missionário (cidade)</label><input id="cidadeMissionario"></div>
+    <div class="f"><label>Missionário (denominação)</label><input id="denomMissionario"></div>
+    <div class="f d10"><label>Evangelista (data)</label><input id="dataEvangelista" class="data"></div>
+    <div class="f c4"><label>Evangelista (cidade)</label><input id="cidadeEvangelista"></div>
+    <div class="f"><label>Evangelista (denominação)</label><input id="denomEvangelista"></div>
+    <div class="f d10"><label>Pastor (data)</label><input id="dataPastor" class="data"></div>
+    <div class="f c4"><label>Pastor (cidade)</label><input id="cidadePastor"></div>
+    <div class="f"><label>Pastor (denominação)</label><input id="denomPastor"></div>
+    <div class="f d10"><label>Data da ficha</label><input id="dataFicha" class="data"></div>
+    <div class="f c10"><label>Assinatura</label><input id="assinatura"></div>
+  </div></details>
+  </form>
+</div>
+
+<div class="rodape">
+  <button type="button" id="btnLimpar">Limpar</button>
+  <button type="button" id="btnImprimir">Imprimir</button>
+  <button type="button" id="btnSalvar">Salvar ficha</button>
+</div>
+<script src="fichamat.js"></script>
+</body>
+</html>
