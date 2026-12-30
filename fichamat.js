@@ -1,4 +1,5 @@
 const API_IGREJAS='https://script.google.com/macros/s/AKfycbycTnPctym3hLXZmsG-M-pgl_ZXNxqmY70GBXlSB9AytjVMVJP4jRZH6jYUx8OcnYiBuQ/exec';
+const API_SALVAR='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
 
 const $=id=>document.getElementById(id);
 const dados=JSON.parse(localStorage.getItem('fichaObreiro')||'{}');
@@ -199,10 +200,22 @@ function salvar(){
 
 $('foto').onchange=e=>{
   const arq=e.target.files[0]; if(!arq)return;
-  const r=new FileReader();
-  r.onload=()=>$('fotoBox').innerHTML=`<img src="${r.result}">`;
-  r.readAsDataURL(arq);
+  const img=new Image();
+  img.onload=()=>{
+    const tela=document.createElement('canvas');
+    tela.width=240; tela.height=300;
+    const ctx=tela.getContext('2d');
+    const escala=Math.max(240/img.width,300/img.height);
+    const larg=img.width*escala, alt=img.height*escala;
+    ctx.drawImage(img,(240-larg)/2,(300-alt)/2,larg,alt);
+    dados.foto=tela.toDataURL('image/jpeg',0.7);
+    $('fotoBox').innerHTML=`<img src="${dados.foto}">`;
+    salvar();
+    URL.revokeObjectURL(img.src);
+  };
+  img.src=URL.createObjectURL(arq);
 };
+if(dados.foto)$('fotoBox').innerHTML=`<img src="${dados.foto}">`;
 $('btnLimpar').onclick=()=>{
   mostrarMsg('Limpar ficha','Limpar toda a ficha? Isso apaga o rascunho salvo neste aparelho.',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
@@ -215,9 +228,108 @@ $('btnLimpar').onclick=()=>{
 $('btnImprimir').onclick=()=>{
   document.querySelectorAll('details').forEach(d=>d.open=true); print();
 };
-$('btnSalvar').onclick=()=>{
+
+$('btnSalvar').onclick=async()=>{
   salvar();
-  mostrarMsg('Ficha salva','Ficha salva neste aparelho.\n\n'+JSON.stringify(dados,null,2));
+  const btn=$('btnSalvar');
+  btn.disabled=true;
+  btn.textContent='Salvando...';
+  try{
+    const resp=await fetch(API_SALVAR,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({...dados,guia:'Cad'})
+    });
+    if(!resp.ok)throw new Error(resp.status);
+    const retorno=await resp.json();
+    if(retorno.foto){dados.foto=retorno.foto;salvar();}
+    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem);
+  }catch(erro){
+    mostrarMsg('Não salvou','Não consegui enviar a ficha. Confira a internet e tente de novo.\n\nO rascunho continua salvo neste aparelho.');
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Salvar ficha';
+  }
 };
+
+let buscando=false, ultimaBusca='';
+async function buscarCadastro(){
+  const nome=$('nome').value.trim();
+  const mat=$('matriculaLocal').value.trim();
+  const cpf=$('cpf').value.replace(/\D/g,'');
+  if(nome.length<3)return;
+  if(!mat&&cpf.length!==11)return;
+  const chave=nome+'|'+mat+'|'+cpf;
+  if(buscando||chave===ultimaBusca)return;
+  buscando=true; ultimaBusca=chave;
+  try{
+    const resp=await fetch(API_SALVAR,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({acao:'buscar',nome:nome,matriculaLocal:mat,cpf:cpf})
+    });
+    const retorno=await resp.json();
+    if(retorno.naoBateu){
+      mostrarMsg('Não bateu','A matrícula ou o CPF existe, mas o nome não confere com essa ficha.');
+      return;
+    }
+    if(!retorno.achou)return;
+    Object.assign(dados,retorno.dados);
+    campos.forEach(inp=>{
+      inp.value=dados[inp.id]||'';
+      if(inp.classList.contains('lista')||inp.id==='congregacao')
+        inp.value=inp.value.toUpperCase();
+    });
+    ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
+      if($(id))$(id).textContent=titulo(dados[id])||'—';
+    });
+    salvar();
+    if(dados.foto)$('fotoBox').innerHTML=`<img src="${dados.foto}">`;
+    mostrarMsg('Cadastro encontrado','Nome e matrícula/CPF bateram. A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
+  }catch(erro){
+  }finally{
+    buscando=false;
+  }
+}
+$('nome').addEventListener('change',buscarCadastro);
+$('matriculaLocal').addEventListener('change',buscarCadastro);
+$('cpf').addEventListener('change',buscarCadastro);
+
+
+const bodas=['','Papel','Algodão','Couro','Flores','Madeira','Açúcar','Latão','Barro','Cerâmica','Estanho','Aço','Seda','Linho','Marfim','Cristal','Safira','Rosa','Turquesa','Água-marinha','Porcelana','Zircão','Louça','Palha','Opala','Prata','Alexandrita','Crisoprásio','Hematita','Erva','Pérola','Nácar','Pinho','Crizopala','Oliveira','Coral','Cedro','Aventurina','Carvalho','Mármore','Esmeralda','Seda','Prata dourada','Azeviche','Carbonato','Rubi','Alabastro','Jaspe','Granito','Heliotrópio','Ouro','Bronze','Antimônio','Cereja','Níquel','Ametista','Cereja','Mogno','Vidro','Cobre','Diamante','Perfume','Safira azul','Platina','Cromo','Zinco','Cádmio','Vinho','Água','Brilhante','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho'];
+
+function anosCompletos(data){
+  const p=data.split('/');
+  if(p.length!==3||p[2].length!==4)return null;
+  const nasc=new Date(+p[2],+p[1]-1,+p[0]);
+  if(isNaN(nasc))return null;
+  const hoje=new Date();
+  let anos=hoje.getFullYear()-nasc.getFullYear();
+  if(hoje.getMonth()<nasc.getMonth()||(hoje.getMonth()===nasc.getMonth()&&hoje.getDate()<nasc.getDate()))anos--;
+  return anos<0?null:anos;
+}
+
+function atualizarRotulosDatas(){
+  const rotuloNasc=$('dataNascimento').closest('.f').querySelector('label');
+  const idade=anosCompletos($('dataNascimento').value);
+  if(idade===null){
+    rotuloNasc.textContent='Data Nascimento';
+  }else{
+    const faixa=idade<=11?'Criança':idade<=17?'Adolescente':idade<=29?'Jovem':idade<=59?'Adulto':'Idoso';
+    rotuloNasc.textContent=`Idade • ${idade} ${idade===1?'ano':'anos'} • ${faixa}`;
+  }
+
+  const rotuloCas=$('dataCasamento').closest('.f').querySelector('label');
+  const casado=anosCompletos($('dataCasamento').value);
+  if(casado===null){
+    rotuloCas.textContent='Data Casamento';
+  }else if(casado===0){
+    rotuloCas.textContent='Data Casamento • menos de 1 ano';
+  }else{
+    rotuloCas.textContent=`Data Casamento • ${casado} ${casado===1?'ano':'anos'} • Bodas de ${bodas[casado]||casado+' anos'}`;
+  }
+}
+$('dataNascimento').addEventListener('input',atualizarRotulosDatas);
+$('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 
 progresso();
