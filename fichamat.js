@@ -293,7 +293,7 @@ $('fotoBox').addEventListener('click',e=>{
 });
 
 $('btnLimpar').onclick=()=>{
-  mostrarMsg('Limpar ficha','Limpar toda a ficha? Isso apaga o rascunho salvo neste aparelho.',[
+  mostrarMsg('Limpar ficha','Desejas limpar toda a ficha?\nIsso apaga o rascunho salvo neste aparelho.',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
     {texto:'Limpar',classe:'btnModalPerigo',acao:()=>{
       localStorage.removeItem('fichaObreiro');
@@ -301,6 +301,7 @@ $('btnLimpar').onclick=()=>{
     }}
   ]);
 };
+
 $('btnImprimir').onclick=()=>{
   document.querySelectorAll('details').forEach(d=>d.open=true); print();
 };
