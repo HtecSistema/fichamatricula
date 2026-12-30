@@ -53,7 +53,7 @@ modal.addEventListener('click',e=>{
   el.textContent=titulo(dados[id])||'—';
 });
 
-const campos=[...document.querySelectorAll('#form input')];
+const campos=[...document.querySelectorAll('#form input')].filter(i=>i.id!=='foto');
 
 function mascaraData(v){
   v=String(v||'').replace(/\D/g,'').slice(0,8);
@@ -177,7 +177,44 @@ $('cep').addEventListener('input',async()=>{
   }catch(e){}
 });
 
+const bodas=['','Papel','Algodão','Couro','Flores','Madeira','Açúcar','Latão','Barro','Cerâmica','Estanho','Aço','Seda','Linho','Marfim','Cristal','Safira','Rosa','Turquesa','Água-marinha','Porcelana','Zircão','Louça','Palha','Opala','Prata','Alexandrita','Crisoprásio','Hematita','Erva','Pérola','Nácar','Pinho','Crizopala','Oliveira','Coral','Cedro','Aventurina','Carvalho','Mármore','Esmeralda','Seda','Prata dourada','Azeviche','Carbonato','Rubi','Alabastro','Jaspe','Granito','Heliotrópio','Ouro','Bronze','Antimônio','Cereja','Níquel','Ametista','Cereja','Mogno','Vidro','Cobre','Diamante','Perfume','Safira azul','Platina','Cromo','Zinco','Cádmio','Vinho','Água','Brilhante','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho'];
+
+function anosCompletos(data){
+  const p=String(data||'').split('/');
+  if(p.length!==3||p[2].length!==4)return null;
+  const nasc=new Date(+p[2],+p[1]-1,+p[0]);
+  if(isNaN(nasc))return null;
+  const hoje=new Date();
+  let anos=hoje.getFullYear()-nasc.getFullYear();
+  if(hoje.getMonth()<nasc.getMonth()||(hoje.getMonth()===nasc.getMonth()&&hoje.getDate()<nasc.getDate()))anos--;
+  return anos<0?null:anos;
+}
+
+function atualizarRotulosDatas(){
+  const rotuloNasc=$('dataNascimento').closest('.f').querySelector('label');
+  const idade=anosCompletos($('dataNascimento').value);
+  if(idade===null){
+    rotuloNasc.textContent='Data Nascimento';
+  }else{
+    const faixa=idade<=11?'Criança':idade<=17?'Adolescente':idade<=29?'Jovem':idade<=59?'Adulto':'Idoso';
+    rotuloNasc.textContent=`Idade • ${idade} ${idade===1?'ano':'anos'} • ${faixa}`;
+  }
+
+  const rotuloCas=$('dataCasamento').closest('.f').querySelector('label');
+  const casado=anosCompletos($('dataCasamento').value);
+  if(casado===null){
+    rotuloCas.textContent='Data Casamento';
+  }else if(casado===0){
+    rotuloCas.textContent='Data Casamento • menos de 1 ano';
+  }else{
+    rotuloCas.textContent=`Data Casamento • ${casado} ${casado===1?'ano':'anos'} • Bodas de ${bodas[casado]||casado+' anos'}`;
+  }
+}
+$('dataNascimento').addEventListener('input',atualizarRotulosDatas);
+$('dataCasamento').addEventListener('input',atualizarRotulosDatas);
+
 function progresso(){
+  atualizarRotulosDatas();
   const casado=$('estadoCivil').value.trim().toUpperCase()==='CASADO';
   $('dataCasamento').disabled=!casado;
   $('nomeConjuge').disabled=!casado;
@@ -186,6 +223,7 @@ function progresso(){
     $('dataCasamento').value=''; dados.dataCasamento='';
     $('nomeConjuge').value=''; dados.nomeConjuge='';
     $('conjugeCrente').value=''; dados.conjugeCrente='';
+    atualizarRotulosDatas();
   }
   const cheios=campos.filter(i=>i.value.trim()).length;
   const pct=Math.round(cheios/campos.length*100);
@@ -198,24 +236,47 @@ function salvar(){
   progresso();
 }
 
-$('foto').onchange=e=>{
-  const arq=e.target.files[0]; if(!arq)return;
-  const img=new Image();
-  img.onload=()=>{
-    const tela=document.createElement('canvas');
-    tela.width=240; tela.height=300;
-    const ctx=tela.getContext('2d');
-    const escala=Math.max(240/img.width,300/img.height);
-    const larg=img.width*escala, alt=img.height*escala;
-    ctx.drawImage(img,(240-larg)/2,(300-alt)/2,larg,alt);
-    dados.foto=tela.toDataURL('image/jpeg',0.7);
-    $('fotoBox').innerHTML=`<img src="${dados.foto}">`;
-    salvar();
-    URL.revokeObjectURL(img.src);
+function mostrarFoto(){
+  $('fotoBox').innerHTML=(dados.foto?`<img src="${dados.foto}">`:'📷<br>Foto')
+    +'<input type="file" id="foto" accept="image/*" hidden>';
+  $('foto').onchange=e=>{
+    const arq=e.target.files[0]; if(!arq)return;
+    const img=new Image();
+    img.onload=()=>{
+      const tela=document.createElement('canvas');
+      tela.width=240; tela.height=300;
+      const ctx=tela.getContext('2d');
+      const escala=Math.max(240/img.width,300/img.height);
+      const larg=img.width*escala, alt=img.height*escala;
+      ctx.drawImage(img,(240-larg)/2,(300-alt)/2,larg,alt);
+      dados.foto=tela.toDataURL('image/jpeg',0.7);
+      mostrarFoto();
+      salvar();
+      URL.revokeObjectURL(img.src);
+    };
+    img.src=URL.createObjectURL(arq);
   };
-  img.src=URL.createObjectURL(arq);
-};
-if(dados.foto)$('fotoBox').innerHTML=`<img src="${dados.foto}">`;
+}
+mostrarFoto();
+
+let segurandoFoto=false;
+$('fotoBox').addEventListener('contextmenu',e=>{
+  if(!dados.foto)return;
+  e.preventDefault();
+  segurandoFoto=true;
+  mostrarMsg('Apagar foto','Apagar a foto desta ficha?',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Apagar',classe:'btnModalPerigo',acao:()=>{
+      dados.foto='';
+      mostrarFoto();
+      salvar();
+    }}
+  ]);
+});
+$('fotoBox').addEventListener('click',e=>{
+  if(segurandoFoto){e.preventDefault();segurandoFoto=false;}
+});
+
 $('btnLimpar').onclick=()=>{
   mostrarMsg('Limpar ficha','Limpar toda a ficha? Isso apaga o rascunho salvo neste aparelho.',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
@@ -238,14 +299,20 @@ $('btnSalvar').onclick=async()=>{
     const resp=await fetch(API_SALVAR,{
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({...dados,guia:'Cad'})
+      body:JSON.stringify(dados)
     });
-    if(!resp.ok)throw new Error(resp.status);
-    const retorno=await resp.json();
-    if(retorno.foto){dados.foto=retorno.foto;salvar();}
-    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem);
+    const texto=await resp.text();
+    let retorno;
+    try{
+      retorno=JSON.parse(texto);
+    }catch(e){
+      mostrarMsg('Não salvou','O script respondeu outra coisa (código '+resp.status+'):\n\n'+texto.slice(0,300));
+      return;
+    }
+    if(retorno.foto){dados.foto=retorno.foto;mostrarFoto();salvar();}
+    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300));
   }catch(erro){
-    mostrarMsg('Não salvou','Não consegui enviar a ficha. Confira a internet e tente de novo.\n\nO rascunho continua salvo neste aparelho.');
+    mostrarMsg('Não salvou','Erro no envio: '+erro.message+'\n\nO rascunho continua salvo neste aparelho.');
   }finally{
     btn.disabled=false;
     btn.textContent='Salvar ficha';
@@ -283,8 +350,8 @@ async function buscarCadastro(){
     ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
       if($(id))$(id).textContent=titulo(dados[id])||'—';
     });
+    mostrarFoto();
     salvar();
-    if(dados.foto)$('fotoBox').innerHTML=`<img src="${dados.foto}">`;
     mostrarMsg('Cadastro encontrado','Nome e matrícula/CPF bateram. A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
   }catch(erro){
   }finally{
@@ -294,42 +361,5 @@ async function buscarCadastro(){
 $('nome').addEventListener('change',buscarCadastro);
 $('matriculaLocal').addEventListener('change',buscarCadastro);
 $('cpf').addEventListener('change',buscarCadastro);
-
-
-const bodas=['','Papel','Algodão','Couro','Flores','Madeira','Açúcar','Latão','Barro','Cerâmica','Estanho','Aço','Seda','Linho','Marfim','Cristal','Safira','Rosa','Turquesa','Água-marinha','Porcelana','Zircão','Louça','Palha','Opala','Prata','Alexandrita','Crisoprásio','Hematita','Erva','Pérola','Nácar','Pinho','Crizopala','Oliveira','Coral','Cedro','Aventurina','Carvalho','Mármore','Esmeralda','Seda','Prata dourada','Azeviche','Carbonato','Rubi','Alabastro','Jaspe','Granito','Heliotrópio','Ouro','Bronze','Antimônio','Cereja','Níquel','Ametista','Cereja','Mogno','Vidro','Cobre','Diamante','Perfume','Safira azul','Platina','Cromo','Zinco','Cádmio','Vinho','Água','Brilhante','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho'];
-
-function anosCompletos(data){
-  const p=data.split('/');
-  if(p.length!==3||p[2].length!==4)return null;
-  const nasc=new Date(+p[2],+p[1]-1,+p[0]);
-  if(isNaN(nasc))return null;
-  const hoje=new Date();
-  let anos=hoje.getFullYear()-nasc.getFullYear();
-  if(hoje.getMonth()<nasc.getMonth()||(hoje.getMonth()===nasc.getMonth()&&hoje.getDate()<nasc.getDate()))anos--;
-  return anos<0?null:anos;
-}
-
-function atualizarRotulosDatas(){
-  const rotuloNasc=$('dataNascimento').closest('.f').querySelector('label');
-  const idade=anosCompletos($('dataNascimento').value);
-  if(idade===null){
-    rotuloNasc.textContent='Data Nascimento';
-  }else{
-    const faixa=idade<=11?'Criança':idade<=17?'Adolescente':idade<=29?'Jovem':idade<=59?'Adulto':'Idoso';
-    rotuloNasc.textContent=`Idade • ${idade} ${idade===1?'ano':'anos'} • ${faixa}`;
-  }
-
-  const rotuloCas=$('dataCasamento').closest('.f').querySelector('label');
-  const casado=anosCompletos($('dataCasamento').value);
-  if(casado===null){
-    rotuloCas.textContent='Data Casamento';
-  }else if(casado===0){
-    rotuloCas.textContent='Data Casamento • menos de 1 ano';
-  }else{
-    rotuloCas.textContent=`Data Casamento • ${casado} ${casado===1?'ano':'anos'} • Bodas de ${bodas[casado]||casado+' anos'}`;
-  }
-}
-$('dataNascimento').addEventListener('input',atualizarRotulosDatas);
-$('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 
 progresso();
