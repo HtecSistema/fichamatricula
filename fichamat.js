@@ -297,6 +297,7 @@ $('btnLimpar').onclick=()=>{
     {texto:'Cancelar',classe:'btnModalCancelar'},
     {texto:'Limpar',classe:'btnModalPerigo',acao:()=>{
       localStorage.removeItem('fichaObreiro');
+      localStorage.removeItem('naoMostrarBoasVindas');
       location.reload();
     }}
   ]);
@@ -511,7 +512,7 @@ progresso();
 
 function mostrarBoasVindas(){
   if(localStorage.getItem('naoMostrarBoasVindas'))return;
-  mostrarMsg('Informação','Pra você saber se já tem cadastro e precisar completar os dados, informe o seu CPF e clique em Pesquisar.',[
+  mostrarMsg('Informação','Pra você saber se já tem cadastro e precisa completar os dados, informe o seu CPF e clique em Pesquisar.',[
     {texto:'Entendi',classe:'btnModalOk'}
   ]);
   const caixa=modal.querySelector('.modalCaixa');
