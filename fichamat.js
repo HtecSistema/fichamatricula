@@ -109,7 +109,25 @@ function montarLista(inp,opcoes,aoEscolher){
     inp.addEventListener('focus',()=>{inp.select();desenhar(true);menu.classList.add('aberta')});
     inp.addEventListener('click',()=>{desenhar(true);menu.classList.add('aberta')});
     inp.addEventListener('input',()=>{desenhar();menu.classList.add('aberta')});
-    inp.addEventListener('blur',()=>setTimeout(()=>menu.classList.remove('aberta'),120));
+    inp.addEventListener('blur',()=>setTimeout(()=>{
+      menu.classList.remove('aberta');
+      const atual=listas.get(inp);
+      const valor=inp.value.trim();
+      if(!valor||!atual.opcoes.length)return;
+      const existe=atual.opcoes.some(o=>{
+        const nome=typeof o==='string'?o:o.nome;
+        return semAcento(nome)===semAcento(valor);
+      });
+      if(!existe){
+        const rotulo=inp.closest('.f').querySelector('label').textContent;
+        inp.value='';
+        dados[inp.id]='';
+        salvar();
+        mostrarMsg('Dado desconhecido','O que você digitou em '+rotulo+' é inválido.\n\nEsse campo só aceita o que está na lista. Toque no campo e escolha uma das opções.',[
+          {texto:'Entendi',classe:'btnModalOk',acao:()=>inp.focus()}
+        ],'erro');
+      }
+    },150));
   }
   listas.set(inp,{opcoes,aoEscolher,menu});
   function desenhar(todas){
@@ -402,6 +420,21 @@ $('btnAdm').onclick=()=>{
 };
 
 $('btnSalvar').onclick=async()=>{
+  for(const [campo,atual] of listas){
+    const valor=campo.value.trim();
+    if(!valor||!atual.opcoes.length)continue;
+    const existe=atual.opcoes.some(o=>{
+      const nome=typeof o==='string'?o:o.nome;
+      return semAcento(nome)===semAcento(valor);
+    });
+    if(!existe){
+      const rotulo=campo.closest('.f').querySelector('label').textContent;
+      mostrarMsg('Valor inválido','O que você digitou em '+rotulo+' é inválido.\n\nEsse campo só aceita o que está na lista. Toque no campo e escolha uma das opções.',[
+        {texto:'Entendi',classe:'btnModalOk',acao:()=>campo.focus()}
+      ],'erro');
+      return;
+    }
+  }
   if($('cpf').value.trim()&&!cpfValido($('cpf').value)){
     mostrarMsg('CPF','Esse CPF não é válido. Confira os números digitados.',null,'erro');
     $('cpf').focus();
@@ -416,6 +449,7 @@ $('btnSalvar').onclick=async()=>{
       return;
     }
   }
+
   dados.matriculaLocal=normalizarMat($('matriculaLocal').value);
   $('matriculaLocal').value=dados.matriculaLocal;
   salvar();
