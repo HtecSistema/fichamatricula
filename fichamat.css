@@ -88,6 +88,8 @@ padding:8px;border-radius:20px;border:1px solid #c9d8ea}
 #btnLimpar{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#b91c1c;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
 #btnPesquisar{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0a3a8a;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
 #btnImprimir{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0f2a4a;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
+#btnAdm{flex:0 0 64px;background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0a3a8a;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
+#btnAdm.liberado{flex:0 0 96px;background:linear-gradient(90deg,#166534,#22c55e);color:#fff;border-color:#166534;box-shadow:0 5px 0 #14532d}
 .modalFundo{position:fixed;inset:0;z-index:100;background:rgba(15,42,74,.55);
 display:none;align-items:center;justify-content:center;padding:18px}
 .modalFundo.aberta{display:flex}
@@ -228,3 +230,10 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
 }
 
 @media print{.rodape,.barra,#progressoTxt,.modalFundo{display:none}body{background:#fff;padding:0}details{box-shadow:none;break-inside:avoid}}
+
+/* ===== CAMPOS DE DATA: TODOS DO TAMANHO DA DATA ===== */
+.corpo .f:has(>input.data){flex:0 0 96px}
+.corpo .f>input.data{text-align:center;padding:1px 4px;letter-spacing:.5px}
+
+/* ===== OCULTO POR ENQUANTO ===== */
+.f:has(#assinatura){display:none}
