@@ -1,5 +1,6 @@
 const API_IGREJAS='https://script.google.com/macros/s/AKfycbycTnPctym3hLXZmsG-M-pgl_ZXNxqmY70GBXlSB9AytjVMVJP4jRZH6jYUx8OcnYiBuQ/exec';
 const API_SALVAR='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
+const API_ADM='https://script.google.com/macros/s/AKfycbweQ8EySEhqCUupCj9E7ofKFFzlwecjdeQUbw-avorTsLVmXaqcTvBdN-VJiNOhbyOw/exec';
 
 const $=id=>document.getElementById(id);
 const dados=JSON.parse(localStorage.getItem('fichaObreiro')||'{}');
@@ -318,7 +319,93 @@ $('btnPesquisar').onclick=()=>{
   buscarCadastro(true);
 };
 
+const obrigatorios=[
+  ['matriculaLocal','Matrícula local'],
+  ['nome','Nome completo'],
+  ['dataNascimento','Data de nascimento'],
+  ['sexo','Sexo'],
+  ['cpf','CPF'],
+  ['whatsapp','WhatsApp'],
+  ['estadoCivil','Estado civil'],
+  ['nomeConjuge','Nome do cônjuge'],
+  ['cursoTeologico','Curso teológico'],
+  ['congregacao','Congregação'],
+  ['funcaoCongregacao','Função na congregação'],
+  ['batAguas','Batismo nas águas'],
+  ['batEspiritoSanto','Batismo no Espírito Santo'],
+  ['dizimista','Dizimista'],
+  ['ofertaMissoes','Oferta de missões'],
+  ['ofertanteMilho','Ofertante milho']
+];
+let liberadoAdm=false;
+
+function faltandoObrigatorios(){
+  const casado=$('estadoCivil').value.trim().toUpperCase()==='CASADO';
+  return obrigatorios.filter(([id])=>{
+    if(id==='nomeConjuge'&&!casado)return false;
+    return !$(id).value.trim();
+  });
+}
+
+function pedirSenhaAdm(){
+  const campo=document.createElement('input');
+  campo.className='campoSenha';
+  campo.type='password';
+  campo.autocomplete='off';
+  campo.placeholder='Senha do adm';
+  campo.style.cssText='margin-top:12px;text-align:center;font-size:18px;height:48px';
+  mostrarMsg('Acesso Adm','Digite a senha do adm para liberar salvar sem os campos obrigatórios.',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Liberar',classe:'btnModalOk',acao:async()=>{
+      const parar=mostrarCarregando('Conferindo a senha do adm...');
+      try{
+        const resp=await fetch(API_ADM+'?acao=validarSenhaAdm&senha='+encodeURIComponent(campo.value.trim()));
+        const retorno=await resp.json();
+        parar();
+        await new Promise(r=>setTimeout(r,350));
+        if(retorno.ok){
+          liberadoAdm=true;
+          $('btnAdm').textContent='🔓 Liberado';
+          $('btnAdm').classList.add('liberado');
+          mostrarMsg('Acesso Adm','Liberado por '+retorno.nome+'.\nAgora pode salvar sem preencher os obrigatórios.');
+        }else{
+          mostrarMsg('Acesso Adm','Senha do adm incorreta.',[
+            {texto:'Cancelar',classe:'btnModalCancelar'},
+            {texto:'Tentar de novo',classe:'btnModalOk',acao:pedirSenhaAdm}
+          ],'erro');
+        }
+      }catch(e){
+        parar();
+        mostrarMsg('Acesso Adm','Não consegui conferir. Confira a internet e tente de novo.',null,'erro');
+      }
+    }}
+  ]);
+  modal.querySelector('.modalCaixa').insertBefore(campo,modal.querySelector('.modalBotoes'));
+  campo.focus();
+}
+
+$('btnAdm').onclick=()=>{
+  if(!liberadoAdm){pedirSenhaAdm();return;}
+  mostrarMsg('Acesso Adm','O acesso adm está liberado. Quer trancar de novo?',[
+    {texto:'Continuar liberado',classe:'btnModalCancelar'},
+    {texto:'Trancar',classe:'btnModalPerigo',acao:()=>{
+      liberadoAdm=false;
+      $('btnAdm').textContent='🔒 Adm';
+      $('btnAdm').classList.remove('liberado');
+    }}
+  ]);
+};
+
 $('btnSalvar').onclick=async()=>{
+  if(!liberadoAdm){
+    const faltando=faltandoObrigatorios();
+    if(faltando.length){
+      mostrarMsg('Campos obrigatórios','Falta preencher:\n\n• '+faltando.map(f=>f[1]).join('\n• '),[
+        {texto:'Entendi',classe:'btnModalOk'}
+      ],'erro');
+      return;
+    }
+  }
   dados.matriculaLocal=normalizarMat($('matriculaLocal').value);
   $('matriculaLocal').value=dados.matriculaLocal;
   salvar();
@@ -444,7 +531,6 @@ function pedirSenha(aviso,tipo){
   conferir();
   campoSenha.focus();
 }
-
 
 function carregarFicha(registro){
   Object.assign(dados,registro);
