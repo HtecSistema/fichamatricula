@@ -31,7 +31,7 @@ details h3:first-of-type{border-top:none;padding-top:0;margin-top:2px}
 .f{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 140px}
 
 /* ===== TAMANHO DOS CAMPOS: SO AQUI, PELO ID ===== */
-.f:has(#matriculaLocal,#matIeadmi,#matComadebg,#matCgab,
+.f:has(#matriculaLocal,#matComadebg,#matCgab,
 #recebido,#setor,#conjugeCrente,#parentesCrentes,
 #lerBiblia,#dizimista,#ofertaMissoes,#ofertanteMilho){flex:0 0 84px}
 .f:has(#filhos,#qtdFilhos){flex:0 0 92px}
@@ -119,7 +119,7 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
 @media(max-width:360px){
   .foto{width:62px;height:80px}
   .f{flex:1 1 126px}
-  .f:has(#matriculaLocal,#matIeadmi,#matComadebg,#matCgab,
+  .f:has(#matriculaLocal,#matComadebg,#matCgab,
   #recebido,#lerBiblia){flex:0 0 80px}
   .rodape button{font-size:12px}
 }
@@ -175,7 +175,7 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
   .corpo{padding:4px 16px 14px;row-gap:6px;column-gap:10px}
   details h3{margin:2px 16px 4px}
   .f{flex:1 1 220px}
-  .f:has(#matriculaLocal,#matIeadmi,#matComadebg,#matCgab,
+  .f:has(#matriculaLocal,#matComadebg,#matCgab,
   #recebido,#setor,#conjugeCrente,
   #lerBiblia,#dizimista,#ofertaMissoes,#ofertanteMilho){flex:0 0 92px}
   .f:has(#filhos,#qtdFilhos,#parentesCrentes){flex:0 0 96px}
