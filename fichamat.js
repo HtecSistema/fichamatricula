@@ -315,6 +315,11 @@ $('btnPesquisar').onclick=()=>{
     $('cpf').focus();
     return;
   }
+  if(!cpfValido(cpf)){
+    mostrarMsg('Pesquisar','Esse CPF não é válido. Confira os números digitados.',null,'erro');
+    $('cpf').focus();
+    return;
+  }
   ultimaBusca='';
   buscarCadastro(true);
 };
@@ -397,6 +402,11 @@ $('btnAdm').onclick=()=>{
 };
 
 $('btnSalvar').onclick=async()=>{
+  if($('cpf').value.trim()&&!cpfValido($('cpf').value)){
+    mostrarMsg('CPF','Esse CPF não é válido. Confira os números digitados.',null,'erro');
+    $('cpf').focus();
+    return;
+  }
   if(!liberadoAdm){
     const faltando=faltandoObrigatorios();
     if(faltando.length){
@@ -540,6 +550,7 @@ function carregarFicha(registro){
     if(inp.classList.contains('lista')||inp.id==='congregacao')
       inp.value=inp.value.toUpperCase();
   });
+  formatarCpf();
   ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
     if($(id))$(id).textContent=titulo(dados[id])||'—';
   });
@@ -577,6 +588,36 @@ function formatarMatricula(){
   salvar();
 }
 $('matriculaLocal').addEventListener('blur',formatarMatricula);
+
+function cpfValido(cpf){
+  cpf=String(cpf||'').replace(/\D/g,'');
+  if(cpf.length!==11||/^(\d)\1{10}$/.test(cpf))return false;
+  for(let t=9;t<11;t++){
+    let soma=0;
+    for(let i=0;i<t;i++)soma+=+cpf[i]*(t+1-i);
+    let digito=(soma*10)%11;
+    if(digito===10)digito=0;
+    if(digito!==+cpf[t])return false;
+  }
+  return true;
+}
+
+function formatarCpf(){
+  let v=$('cpf').value.replace(/\D/g,'').slice(0,11);
+  v=v.replace(/(\d{3})(\d)/,'$1.$2')
+     .replace(/(\d{3})(\d)/,'$1.$2')
+     .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  $('cpf').value=v;
+  dados.cpf=v;
+}
+$('cpf').addEventListener('input',()=>{formatarCpf();salvar();});
+formatarCpf();
+
+$('cpf').addEventListener('blur',()=>{
+  const cpf=$('cpf').value.replace(/\D/g,'');
+  if(cpf&&!cpfValido(cpf))
+    mostrarMsg('CPF','Esse CPF não é válido. Confira os números digitados.',null,'erro');
+});
 
 campos.forEach((inp,i)=>{
   inp.addEventListener('keydown',e=>{
