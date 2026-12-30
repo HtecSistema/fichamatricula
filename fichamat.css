@@ -189,3 +189,27 @@ label{line-height:1.1}
 @media(min-width:700px){
   .corpo{row-gap:6px;column-gap:10px}
 }
+
+/* ===== DADOS PESSOAIS - CELULAR ===== */
+@media(max-width:699px){
+  /* Naturalidade | UF | CPF | RG */
+  .f:has(#naturalidade){flex:0 0 calc(34% - 6px)}
+  .f:has(#uf){flex:0 0 calc(12% - 6px)}
+  .f:has(#cpf){flex:0 0 calc(28% - 6px)}
+  .f:has(#rg){flex:0 0 calc(26% - 6px)}
+
+  /* Orgao expedidor | Titulo de eleitor | WhatsApp | Estado civil */
+  .f:has(#orgaoExpedidor){flex:0 0 calc(22% - 6px)}
+  .f:has(#tituloEleitor){flex:0 0 calc(26% - 6px)}
+  .f:has(#whatsapp){flex:0 0 calc(28% - 6px)}
+  .f:has(#estadoCivil){flex:0 0 calc(24% - 6px)}
+
+  /* Conjuge crente? | Data do casamento | Nome do conjuge */
+  .f:has(#conjugeCrente){flex:0 0 calc(18% - 6px)}
+  .f:has(#dataCasamento){flex:0 0 calc(24% - 6px)}
+  .f:has(#nomeConjuge){flex:0 0 calc(58% - 6px)}
+
+  /* Tem filhos? | Quantos filhos? */
+  .f:has(#filhos){flex:0 0 calc(50% - 4px)}
+  .f:has(#qtdFilhos){flex:0 0 calc(50% - 4px)}
+}
