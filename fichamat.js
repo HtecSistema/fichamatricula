@@ -508,3 +508,27 @@ campos.forEach((inp,i)=>{
 });
 
 progresso();
+
+function mostrarBoasVindas(){
+  if(localStorage.getItem('naoMostrarBoasVindas'))return;
+  mostrarMsg('Informação','Pra você saber se já tem cadastro e precisar completar os dados, informe o seu CPF e clique em Pesquisar.',[
+    {texto:'Entendi',classe:'btnModalOk'}
+  ]);
+  const caixa=modal.querySelector('.modalCaixa');
+  const opcao=document.createElement('div');
+  opcao.className='campoSenha';
+  opcao.style.cssText='margin-top:14px;font-size:13px;font-weight:700;color:#0f2a4a';
+  opcao.innerHTML='Gostaria de ver essa mensagem novamente?'
+    +'<div style="display:flex;gap:18px;margin-top:8px">'
+    +'<label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#0f2a4a;text-transform:none;cursor:pointer"><input type="radio" name="verNovamente" value="sim" checked style="width:20px;height:20px;flex:none;accent-color:#1555d6"> Sim</label>'
+    +'<label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#0f2a4a;text-transform:none;cursor:pointer"><input type="radio" name="verNovamente" value="nao" style="width:20px;height:20px;flex:none;accent-color:#1555d6"> Não</label>'
+    +'</div>';
+  caixa.insertBefore(opcao,caixa.querySelector('.modalBotoes'));
+  opcao.querySelectorAll('input').forEach(r=>{
+    r.onchange=()=>{
+      if(r.value==='sim')localStorage.removeItem('naoMostrarBoasVindas');
+      else localStorage.setItem('naoMostrarBoasVindas','1');
+    };
+  });
+}
+mostrarBoasVindas();
