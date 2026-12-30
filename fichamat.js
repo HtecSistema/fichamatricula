@@ -20,6 +20,8 @@ document.body.appendChild(modal);
 function mostrarMsg(tituloMsg,texto,botoes){
   modal.querySelector('.modalTitulo').textContent=tituloMsg;
   modal.querySelector('.modalTexto').textContent=texto;
+  const antigo=modal.querySelector('.campoSenha');
+  if(antigo)antigo.remove();
   const area=modal.querySelector('.modalBotoes');
   area.innerHTML='';
   (botoes||[{texto:'OK',classe:'btnModalOk'}]).forEach(b=>{
@@ -310,6 +312,7 @@ $('btnSalvar').onclick=async()=>{
       return;
     }
     if(retorno.foto){dados.foto=retorno.foto;mostrarFoto();salvar();}
+    if(retorno.senha){dados.senha=retorno.senha;salvar();}
     mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300));
   }catch(erro){
     mostrarMsg('Não salvou','Erro no envio: '+erro.message+'\n\nO rascunho continua salvo neste aparelho.');
@@ -320,45 +323,79 @@ $('btnSalvar').onclick=async()=>{
 };
 
 let buscando=false, ultimaBusca='';
+async function chamarBusca(senha){
+  const resp=await fetch(API_SALVAR,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({
+      acao:'buscar',
+      matriculaLocal:$('matriculaLocal').value.trim(),
+      cpf:$('cpf').value.replace(/\D/g,''),
+      senha:senha||''
+    })
+  });
+  return resp.json();
+}
+
+function pedirSenha(){
+  const campoSenha=document.createElement('input');
+  campoSenha.className='campoSenha';
+  campoSenha.type='tel';
+  campoSenha.inputMode='numeric';
+  campoSenha.maxLength=6;
+  campoSenha.placeholder='000000';
+  campoSenha.style.cssText='margin-top:12px;text-align:center;font-size:22px;letter-spacing:6px;height:48px';
+  mostrarMsg('Senha','Esse cadastro já existe. Digite a senha de 6 dígitos para abrir a ficha.',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Entrar',classe:'btnModalOk',acao:async()=>{
+      const senha=campoSenha.value.trim();
+      if(!senha)return;
+      try{
+        const retorno=await chamarBusca(senha);
+        if(retorno.senhaErrada){
+          mostrarMsg('Senha errada','A senha não confere. Confira e pesquise de novo.');
+          return;
+        }
+        if(retorno.dados)carregarFicha(retorno.dados);
+      }catch(e){
+        mostrarMsg('Não consegui','Confira a internet e tente de novo.');
+      }
+    }}
+  ]);
+  modal.querySelector('.modalCaixa').insertBefore(campoSenha,modal.querySelector('.modalBotoes'));
+  campoSenha.focus();
+}
+
+function carregarFicha(registro){
+  Object.assign(dados,registro);
+  campos.forEach(inp=>{
+    inp.value=dados[inp.id]||'';
+    if(inp.classList.contains('lista')||inp.id==='congregacao')
+      inp.value=inp.value.toUpperCase();
+  });
+  ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
+    if($(id))$(id).textContent=titulo(dados[id])||'—';
+  });
+  mostrarFoto();
+  salvar();
+  mostrarMsg('Cadastro encontrado','A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
+}
+
 async function buscarCadastro(){
-  const nome=$('nome').value.trim();
   const mat=$('matriculaLocal').value.trim();
   const cpf=$('cpf').value.replace(/\D/g,'');
-  if(nome.length<3)return;
   if(!mat&&cpf.length!==11)return;
-  const chave=nome+'|'+mat+'|'+cpf;
+  const chave=mat+'|'+cpf;
   if(buscando||chave===ultimaBusca)return;
   buscando=true; ultimaBusca=chave;
   try{
-    const resp=await fetch(API_SALVAR,{
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({acao:'buscar',nome:nome,matriculaLocal:mat,cpf:cpf})
-    });
-    const retorno=await resp.json();
-    if(retorno.naoBateu){
-      mostrarMsg('Não bateu','A matrícula ou o CPF existe, mas o nome não confere com essa ficha.');
-      return;
-    }
-    if(!retorno.achou)return;
-    Object.assign(dados,retorno.dados);
-    campos.forEach(inp=>{
-      inp.value=dados[inp.id]||'';
-      if(inp.classList.contains('lista')||inp.id==='congregacao')
-        inp.value=inp.value.toUpperCase();
-    });
-    ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
-      if($(id))$(id).textContent=titulo(dados[id])||'—';
-    });
-    mostrarFoto();
-    salvar();
-    mostrarMsg('Cadastro encontrado','Nome e matrícula/CPF bateram. A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
+    const retorno=await chamarBusca('');
+    if(retorno.pedeSenha)pedirSenha();
   }catch(erro){
   }finally{
     buscando=false;
   }
 }
-$('nome').addEventListener('change',buscarCadastro);
 $('matriculaLocal').addEventListener('change',buscarCadastro);
 $('cpf').addEventListener('change',buscarCadastro);
 
