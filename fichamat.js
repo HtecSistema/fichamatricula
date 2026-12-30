@@ -1,219 +1,509 @@
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1f2937;
-background:linear-gradient(160deg,#dbe7f5,#eef2f7 45%,#cfdff2);background-attachment:fixed;
-padding:10px 10px calc(96px + env(safe-area-inset-bottom))}
-.wrap{max-width:780px;margin:auto}
-.top{background:linear-gradient(120deg,#0f2a4a,#1d4e89 70%,#2563eb);color:#fff;border-radius:20px;
-padding:16px;box-shadow:0 14px 32px rgba(15,42,74,.30);display:flex;gap:14px;align-items:center}
-.foto{width:74px;height:92px;flex:none;border:2px dashed rgba(255,255,255,.55);border-radius:14px;
-display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:800;
-cursor:pointer;overflow:hidden;background:rgba(255,255,255,.10)}
-.foto img{width:100%;height:100%;object-fit:cover}
-.top small{opacity:.75;font-weight:700;letter-spacing:1px;font-size:11px}
-.top h1{margin:4px 0;font-size:clamp(18px,5.2vw,24px);letter-spacing:.5px;line-height:1.15}
-.top p{margin:0;opacity:.85;font-size:12px}
-.barra{height:8px;background:#c7d8ec;border-radius:99px;margin:14px 2px 6px;overflow:hidden}
-.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a3a8a,#1555d6);border-radius:99px;transition:width .3s}
-#progressoTxt{font-size:12px;font-weight:800;color:#5b6b7f;margin:0 2px 10px}
-details{position:relative;background:linear-gradient(150deg,#f4f7fb,#e3eaf3 55%,#d7e3f1);border:1px solid #c9d8ea;
-border-radius:20px;margin-top:10px;box-shadow:0 12px 28px rgba(15,42,74,.13)}
-details:focus-within{z-index:40}
-summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:900;color:#0f2a4a;border-radius:20px;
-display:flex;justify-content:space-between;align-items:center;font-size:14px}
-details[open] summary{border-radius:20px 20px 0 0}
-summary::-webkit-details-marker{display:none}
-details h3{font-size:12px;font-weight:900;color:#0f2a4a;margin:2px 12px 4px;
-padding-top:6px;border-top:1px solid #c9d8ea}
-details h3:first-of-type{border-top:none;padding-top:0;margin-top:2px}
-.corpo{padding:2px 12px 12px;display:flex;flex-wrap:wrap;row-gap:5px;column-gap:8px;position:relative;z-index:2}
-.quebra{flex:1 1 100%;height:0}
-.f{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 140px}
+const API_IGREJAS='https://script.google.com/macros/s/AKfycbycTnPctym3hLXZmsG-M-pgl_ZXNxqmY70GBXlSB9AytjVMVJP4jRZH6jYUx8OcnYiBuQ/exec';
+const API_SALVAR='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
 
-/* ===== TAMANHO DOS CAMPOS: SO AQUI, PELO ID ===== */
-.f:has(#matriculaLocal,#matIeadmi,#matComadebg,#matCgab,
-#recebido,#setor,#conjugeCrente,#parentesCrentes,
-#lerBiblia,#dizimista,#ofertaMissoes,#ofertanteMilho){flex:0 0 84px}
-.f:has(#filhos,#qtdFilhos){flex:0 0 92px}
-.f:has(#dataRecebimento,#dataNascimento,#dataCasamento,#diaConversao,
-#batAguas,#batEspiritoSanto,#dataAuxiliar,#dataDiaconato,#dataPresbitero,
-#dataMissionario,#dataEvangelista,#dataPastor,#dataFicha){flex:0 0 104px}
-.f:has(#numero){flex:0 1 62px}
-.f:has(#uf){flex:0 0 54px}
-.f:has(#sexo){flex:0 0 76px}
-.f:has(#meioRecebimento){flex:0 0 112px}
-.f:has(#estadoCivil){flex:1 1 110px}
-.f:has(#cidadeCong,#cpf,#rg,#orgaoExpedidor,
-#tituloEleitor,#cep,#foneTrabalho,#whatsapp){flex:1 1 130px}
-.f:has(#naturalidade){flex:1 1 140px}
-.f:has(#obsMatriculas,#denomPertencia,#bairroCong,
-#profissao,#bairro,#complemento,#cidade,#situacaoResidencial,
-#cidadeConversao,#cidadeAuxiliar,#cidadeDiaconato,
-#cidadePresbitero,#cidadeMissionario,#cidadeEvangelista,#cidadePastor){flex:1 1 150px}
-.f:has(#nome){flex:1 1 160px}
-.f:has(#endCong,#localTrabalho){flex:1 1 170px}
-.f:has(#email,#endereco,#nomeConjuge,#denomConversao,#assinatura){flex:1 1 100%}
-.f:has(#escolaridade,#cursoTeologico,#grauTeologico,#especializacao){flex:1 1 0}
-.f:has(#congregacao){flex:2 1 0}
-.f:has(#funcaoCongregacao,#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
-/* ===== FIM DOS TAMANHOS ===== */
+const $=id=>document.getElementById(id);
+const dados=JSON.parse(localStorage.getItem('fichaObreiro')||'{}');
+if((dados.denomPertencia||'').includes('|'))dados.denomPertencia='';
+const semAcento=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const titulo=s=>String(s||'').toLowerCase()
+  .replace(/(^|[\s\-\/])(\S)/g,(m,antes,letra)=>antes+letra.toUpperCase());
+const normalizarMat=v=>{
+  const n=String(v||'').replace(/\D/g,'');
+  return n?n.padStart(5,'0'):'';
+};
 
-label{font-size:9px;font-weight:800;color:#5b6b7f;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
-input{width:100%;height:30px;border:1px solid #d3dde9;border-radius:10px;background:#fbfcfe;
-padding:1px 8px;font:inherit;font-size:13px;font-weight:600;color:#0a3a8a;outline:none;
--webkit-appearance:none;appearance:none}
-input::placeholder{color:#8fb0d8}
-input.lista,#congregacao{text-transform:uppercase}
-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
-input:disabled{opacity:.45;background:#e3eaf3}
-.valor{height:30px;display:flex;align-items:center;
-border:1px solid #d3dde9;border-radius:10px;background:#eef3f9;
-padding:1px 8px;font-size:12px;font-weight:800;color:#0a3a8a;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.listaWrap{position:relative}
-.listaMenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:#fff;
-border:1px solid #c9d8ea;border-radius:14px;box-shadow:0 18px 40px rgba(15,42,74,.25);
-max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px;display:none;min-width:170px}
-.listaMenu.aberta{display:block}
-.listaMenu button{display:block;width:100%;min-height:34px;text-align:left;border:none;background:none;cursor:pointer;
-padding:8px 10px;border-radius:10px;font:inherit;font-size:12px;font-weight:700;color:#0a3a8a;text-transform:uppercase}
-.listaMenu button:hover,.listaMenu button.marcada{background:#e3eaf3;color:#0f2a4a}
-.listaMenu .vazio{padding:9px 10px;font-size:12px;font-weight:700;color:#5b6b7f}
-.rodape{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
-max-width:780px;margin:auto;display:flex;gap:8px;z-index:60;
-background:rgba(238,243,249,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-padding:8px;border-radius:20px;border:1px solid #c9d8ea}
-.rodape button{flex:1;height:50px;border-radius:14px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:0 4px}
-#btnSalvar{background:linear-gradient(90deg,#0a3a8a,#1555d6);color:#fff;border:1px solid #0a3a8a;box-shadow:0 5px 0 #06265c}
-#btnLimpar{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#b91c1c;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
-#btnImprimir{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0f2a4a;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
-.modalFundo{position:fixed;inset:0;z-index:100;background:rgba(15,42,74,.55);
-display:none;align-items:center;justify-content:center;padding:18px}
-.modalFundo.aberta{display:flex}
-.modalCaixa{width:100%;max-width:420px;max-height:85vh;max-height:85dvh;overflow:auto;
-background:linear-gradient(150deg,#f4f7fb,#e3eaf3 55%,#d7e3f1);
-border:1px solid #c9d8ea;border-radius:20px;padding:18px;
-box-shadow:0 22px 50px rgba(15,42,74,.35)}
-.modalTitulo{margin:0 0 8px;font-size:16px;font-weight:900;color:#0f2a4a}
-.modalTexto{margin:0;font-size:14px;font-weight:600;color:#1f2937;white-space:pre-wrap;word-break:break-word}
-.modalBotoes{display:flex;gap:8px;margin-top:16px}
-.modalBotoes button{flex:1;height:48px;border-radius:14px;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
-.btnModalOk{background:linear-gradient(90deg,#0a3a8a,#1555d6);color:#fff;border:1px solid #0a3a8a;box-shadow:0 5px 0 #06265c}
-.btnModalCancelar{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0f2a4a;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
-.btnModalPerigo{background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#b91c1c;border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
+const modal=document.createElement('div');
+modal.className='modalFundo';
+modal.innerHTML=`<div class="modalCaixa">
+  <h4 class="modalTitulo"></h4>
+  <p class="modalTexto"></p>
+  <div class="modalBotoes"></div>
+</div>`;
+document.body.appendChild(modal);
 
-/* ===== CELULAR BEM PEQUENO ===== */
-@media(max-width:360px){
-  .foto{width:62px;height:80px}
-  .f{flex:1 1 126px}
-  .f:has(#matriculaLocal,#matIeadmi,#matComadebg,#matCgab,
-  #recebido,#lerBiblia){flex:0 0 80px}
-  .rodape button{font-size:12px}
+function mostrarMsg(tituloMsg,texto,botoes,tipo){
+  modal.querySelector('.modalCaixa').classList.toggle('erro',tipo==='erro');
+  modal.querySelector('.modalTitulo').textContent=tituloMsg;
+  modal.querySelector('.modalTexto').textContent=texto;
+  if(!modal.querySelector('.modalFechar')){
+    const fechar=document.createElement('button');
+    fechar.type='button';
+    fechar.className='modalFechar';
+    fechar.textContent='✕';
+    fechar.onclick=()=>modal.classList.remove('aberta');
+    modal.querySelector('.modalCaixa').appendChild(fechar);
+  }
+  modal.querySelectorAll('.campoSenha').forEach(el=>el.remove());
+  const area=modal.querySelector('.modalBotoes');
+  area.style.display='';
+  area.innerHTML='';
+  (botoes||[{texto:'OK',classe:'btnModalOk'}]).forEach(b=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className=b.classe;
+    btn.textContent=b.texto;
+    btn.onclick=()=>{
+      modal.classList.remove('aberta');
+      if(b.acao)b.acao();
+    };
+    area.appendChild(btn);
+  });
+  modal.classList.add('aberta');
+}
+modal.addEventListener('click',e=>{
+  if(e.target===modal)modal.classList.remove('aberta');
+});
+
+['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
+  let el=$(id);
+  if(!el)return;
+  if(el.tagName==='INPUT'){
+    const div=document.createElement('div');
+    div.id=id;
+    el.replaceWith(div);
+    el=div;
+  }
+  el.className='valor';
+  el.removeAttribute('style');
+  el.textContent=titulo(dados[id])||'—';
+});
+
+const campos=[...document.querySelectorAll('#form input')].filter(i=>i.id!=='foto');
+
+function mascaraData(v){
+  v=String(v||'').replace(/\D/g,'').slice(0,8);
+  if(v.length>4)return v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  if(v.length>2)return v.slice(0,2)+'/'+v.slice(2);
+  return v;
 }
 
-/* ===== CELULAR ===== */
-@media(max-width:699px){
-  .f:has(#nome){flex:0 0 calc(56% - 6px)}
-  .f:has(#dataNascimento){flex:0 0 calc(26% - 6px)}
-  .f:has(#sexo){flex:0 0 calc(18% - 6px)}
-  .f:has(#naturalidade){flex:0 0 calc(34% - 6px)}
-  .f:has(#uf){flex:0 0 calc(12% - 6px)}
-  .f:has(#cpf){flex:0 0 calc(28% - 6px)}
-  .f:has(#rg){flex:0 0 calc(26% - 6px)}
-  .f:has(#orgaoExpedidor){flex:0 0 calc(22% - 6px)}
-  .f:has(#tituloEleitor){flex:0 0 calc(26% - 6px)}
-  .f:has(#whatsapp){flex:0 0 calc(28% - 6px)}
-  .f:has(#estadoCivil){flex:0 0 calc(24% - 6px)}
-  .f:has(#conjugeCrente){flex:0 0 calc(16% - 6px)}
-  .f:has(#dataCasamento){flex:0 0 calc(20% - 6px)}
-  .f:has(#nomeConjuge){flex:0 0 calc(36% - 6px)}
-  .f:has(#filhos){flex:0 0 calc(14% - 6px)}
-  .f:has(#qtdFilhos){flex:0 0 calc(14% - 6px)}
-  .f:has(#parentesCrentes){flex:0 0 calc(18% - 6px)}
-  .f:has(#profissao){flex:0 0 calc(28% - 6px)}
-  .f:has(#localTrabalho){flex:0 0 calc(34% - 6px)}
-  .f:has(#foneTrabalho){flex:0 0 calc(20% - 6px)}
-  .f:has(#nomePai){flex:0 0 calc(34% - 6px)}
-  .f:has(#nomeMae){flex:0 0 calc(34% - 6px)}
-  .f:has(#email){flex:0 0 calc(32% - 6px)}
-  .f:has(#cep){flex:0 0 calc(20% - 6px)}
-  .f:has(#endereco){flex:0 0 calc(46% - 6px)}
-  .f:has(#numero){flex:0 0 calc(12% - 6px)}
-  .f:has(#bairro){flex:0 0 calc(22% - 6px)}
-  .f:has(#complemento){flex:0 0 calc(30% - 6px)}
-  .f:has(#situacaoResidencial){flex:0 0 calc(34% - 6px)}
-  .f:has(#cidade){flex:0 0 calc(36% - 6px)}
-  .f:has(#setor){flex:0 0 calc(16% - 6px)}
-  .f:has(#endCong){flex:0 0 calc(44% - 6px)}
-  .f:has(#bairroCong){flex:0 0 calc(20% - 6px)}
-  .f:has(#cidadeCong){flex:0 0 calc(20% - 6px)}
-  .f:has(#denomConversao){flex:0 0 calc(70% - 4px)}
-  .f:has(#cidadeConversao){flex:0 0 calc(30% - 4px)}
-  .f:has(#batAguas){flex:0 0 calc(22% - 6px)}
-  .f:has(#batEspiritoSanto){flex:0 0 calc(22% - 6px)}
-  .f:has(#dizimista){flex:0 0 calc(18% - 6px)}
-  .f:has(#ofertaMissoes){flex:0 0 calc(19% - 6px)}
-  .f:has(#ofertanteMilho){flex:0 0 calc(19% - 6px)}
+campos.forEach(inp=>{
+  if(dados[inp.id])inp.value=dados[inp.id];
+  if(inp.classList.contains('lista')||inp.id==='congregacao')
+    inp.value=inp.value.toUpperCase();
+  if(inp.classList.contains('data')){
+    inp.inputMode='numeric'; inp.placeholder='dd/mm/aaaa'; inp.maxLength=10;
+  }
+  inp.addEventListener('input',()=>{
+    if(inp.classList.contains('data'))inp.value=mascaraData(inp.value);
+    if(inp.classList.contains('lista')||inp.id==='congregacao')
+      inp.value=inp.value.toUpperCase();
+    dados[inp.id]=inp.value;
+    salvar();
+  });
+});
+
+const listas=new Map();
+function montarLista(inp,opcoes,aoEscolher){
+  inp.autocomplete='off';
+  let menu=listas.get(inp)?.menu;
+  if(!menu){
+    const wrap=document.createElement('div');
+    wrap.className='listaWrap';
+    inp.parentNode.insertBefore(wrap,inp);
+    wrap.appendChild(inp);
+    menu=document.createElement('div');
+    menu.className='listaMenu';
+    wrap.appendChild(menu);
+    inp.addEventListener('focus',()=>{inp.select();desenhar(true);menu.classList.add('aberta')});
+    inp.addEventListener('click',()=>{desenhar(true);menu.classList.add('aberta')});
+    inp.addEventListener('input',()=>{desenhar();menu.classList.add('aberta')});
+    inp.addEventListener('blur',()=>setTimeout(()=>menu.classList.remove('aberta'),120));
+  }
+  listas.set(inp,{opcoes,aoEscolher,menu});
+  function desenhar(todas){
+    const atual=listas.get(inp);
+    const busca=todas?'':semAcento(inp.value);
+    const achadas=atual.opcoes.filter(o=>{
+      const nome=typeof o==='string'?o:o.nome;
+      return !busca||semAcento(nome).includes(busca);
+    });
+    menu.innerHTML=achadas.length
+      ? achadas.map(o=>{
+          const nome=typeof o==='string'?o:o.nome;
+          return `<button type="button" data-i="${atual.opcoes.indexOf(o)}" class="${nome.toUpperCase()===inp.value?'marcada':''}">${nome}</button>`;
+        }).join('')
+      : '<div class="vazio">Nada encontrado</div>';
+    menu.querySelectorAll('button').forEach(b=>{
+      b.onmousedown=e=>{
+        e.preventDefault();
+        const escolhido=atual.opcoes[+b.dataset.i];
+        const nome=typeof escolhido==='string'?escolhido:escolhido.nome;
+        inp.value=nome.toUpperCase();
+        dados[inp.id]=inp.value;
+        menu.classList.remove('aberta');
+        if(atual.aoEscolher)atual.aoEscolher(escolhido);
+        salvar();
+      };
+    });
+  }
 }
 
-/* ===== TELA MAIOR ===== */
-@media(min-width:700px){
-  body{padding:14px 14px 110px}
-  .corpo{padding:4px 16px 14px;row-gap:6px;column-gap:10px}
-  details h3{margin:2px 16px 4px}
-  .f{flex:1 1 220px}
-  .f:has(#matriculaLocal,#matIeadmi,#matComadebg,#matCgab,
-  #recebido,#setor,#conjugeCrente,
-  #lerBiblia,#dizimista,#ofertaMissoes,#ofertanteMilho){flex:0 0 92px}
-  .f:has(#filhos,#qtdFilhos,#parentesCrentes){flex:0 0 96px}
-  .f:has(#diaConversao,#batAguas,#batEspiritoSanto){flex:0 0 96px}
-  .f:has(#dataRecebimento,#dataNascimento,#dataCasamento,
-  #dataAuxiliar,#dataDiaconato,#dataPresbitero,
-  #dataMissionario,#dataEvangelista,#dataPastor,#dataFicha){flex:0 0 112px}
-  .f:has(#uf){flex:0 0 58px}
-  .f:has(#numero){flex:0 0 70px}
-  .f:has(#sexo){flex:0 0 120px}
-  .f:has(#meioRecebimento){flex:0 0 128px}
-  .f:has(#cursoTeologico,#grauTeologico){flex:1 1 130px}
-  .f:has(#estadoCivil){flex:1 1 140px}
-  .f:has(#cpf,#rg,#orgaoExpedidor,#tituloEleitor,
-  #bairroCong,#cidadeCong){flex:1 1 150px}
-  .f:has(#whatsapp,#bairro,#complemento,#situacaoResidencial,#cidade){flex:1 1 160px}
-  .f:has(#cep,#foneTrabalho){flex:1 1 170px}
-  .f:has(#naturalidade){flex:1 1 190px}
-  .f:has(#especializacao){flex:1 1 190px}
-  .f:has(#obsMatriculas,#denomPertencia,#profissao,
-  #cidadeAuxiliar,#cidadeDiaconato,#cidadePresbitero,
-  #cidadeMissionario,#cidadeEvangelista,#cidadePastor){flex:1 1 220px}
-  .f:has(#escolaridade){flex:1 1 230px}
-  .f:has(#endCong){flex:1 1 260px}
-  .f:has(#localTrabalho){flex:1 1 280px}
-  .f:has(#nomeConjuge){flex:1 1 320px}
-  .f:has(#endereco){flex:1 1 340px}
-  .f:has(#nome){flex:1 1 380px}
-  .f:has(#cidadeConversao){flex:1 1 100px}
-  .f:has(#denomConversao){flex:1 1 120px}
-  .f:has(#assinatura){flex:1 1 520px}
-  .f:has(#nomePai,#nomeMae,#email){flex:1 1 200px}
-  .f:has(#congregacao){flex:2 1 0}
-  .f:has(#funcaoCongregacao,#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
-  label{font-size:10px}
-  input{height:32px;padding:1px 10px;font-size:13px}
-  .valor{height:32px;padding:1px 10px}
-  .foto{width:86px;height:104px}
-  summary{padding:13px 18px}
-  .rodape{left:14px;right:14px;bottom:12px;gap:10px;padding:10px}
-  .rodape button{height:52px;font-size:14px}
+document.querySelectorAll('input.lista').forEach(inp=>{
+  montarLista(inp,(inp.dataset.opcoes||'').split('|').filter(Boolean));
+});
+
+async function carregarCongregacoes(){
+  const inp=$('congregacao');
+  if(!inp)return;
+  montarLista(inp,[]);
+  inp.placeholder='Carregando congregações...';
+  try{
+    const resp=await fetch(API_IGREJAS);
+    const igrejas=await resp.json();
+    montarLista(inp,igrejas,igreja=>{
+      const preencher=(id,valor)=>{
+        dados[id]=valor||'';
+        if($(id))$(id).textContent=titulo(valor)||'—';
+      };
+      preencher('setor',igreja.setor);
+      preencher('endCong',igreja.endereco);
+      preencher('bairroCong',igreja.bairro);
+      preencher('cidadeCong',igreja.cidade);
+    });
+    inp.placeholder='Digite para pesquisar...';
+  }catch(erro){
+    inp.placeholder='Digite a congregação';
+    mostrarMsg('Congregações','Não consegui carregar a lista de congregações. Confira a internet e recarregue a página.');
+  }
+}
+carregarCongregacoes();
+
+$('cep').addEventListener('input',async()=>{
+  let v=$('cep').value.replace(/\D/g,'').slice(0,8);
+  $('cep').value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
+  dados.cep=$('cep').value;
+  if(v.length!==8)return;
+  try{
+    const r=await fetch('https://viacep.com.br/ws/'+v+'/json/');
+    const j=await r.json();
+    if(j.erro)return;
+    const preencher=(id,valor)=>{
+      if(!valor)return;
+      $(id).value=valor;
+      dados[id]=valor;
+    };
+    preencher('endereco',j.logradouro);
+    preencher('bairro',j.bairro);
+    preencher('cidade',j.localidade);
+    preencher('complemento',j.complemento);
+    salvar();
+    $('numero').focus();
+  }catch(e){}
+});
+
+const bodas=['','Papel','Algodão','Couro','Flores','Madeira','Açúcar','Latão','Barro','Cerâmica','Estanho','Aço','Seda','Linho','Marfim','Cristal','Safira','Rosa','Turquesa','Água-marinha','Porcelana','Zircão','Louça','Palha','Opala','Prata','Alexandrita','Crisoprásio','Hematita','Erva','Pérola','Nácar','Pinho','Crizopala','Oliveira','Coral','Cedro','Aventurina','Carvalho','Mármore','Esmeralda','Seda','Prata dourada','Azeviche','Carbonato','Rubi','Alabastro','Jaspe','Granito','Heliotrópio','Ouro','Bronze','Antimônio','Cereja','Níquel','Ametista','Cereja','Mogno','Vidro','Cobre','Diamante','Perfume','Safira azul','Platina','Cromo','Zinco','Cádmio','Vinho','Água','Brilhante','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho'];
+
+function anosCompletos(data){
+  const p=String(data||'').split('/');
+  if(p.length!==3||p[2].length!==4)return null;
+  const nasc=new Date(+p[2],+p[1]-1,+p[0]);
+  if(isNaN(nasc))return null;
+  const hoje=new Date();
+  let anos=hoje.getFullYear()-nasc.getFullYear();
+  if(hoje.getMonth()<nasc.getMonth()||(hoje.getMonth()===nasc.getMonth()&&hoje.getDate()<nasc.getDate()))anos--;
+  return anos<0?null:anos;
 }
 
-@media(min-width:1100px){
-  .listaMenu button{min-height:32px}
+function atualizarRotulosDatas(){
+  const rotuloNasc=$('dataNascimento').closest('.f').querySelector('label');
+  const idade=anosCompletos($('dataNascimento').value);
+  if(idade===null){
+    rotuloNasc.textContent='Data Nascimento';
+  }else{
+    const faixa=idade<=11?'Criança':idade<=17?'Adolescente':idade<=29?'Jovem':idade<=59?'Adulto':'Idoso';
+    rotuloNasc.textContent=`Idade • ${idade} ${idade===1?'ano':'anos'} • ${faixa}`;
+  }
+
+  const rotuloCas=$('dataCasamento').closest('.f').querySelector('label');
+  const casado=anosCompletos($('dataCasamento').value);
+  if(casado===null){
+    rotuloCas.textContent='Data Casamento';
+  }else if(casado===0){
+    rotuloCas.textContent='Data Casamento • menos de 1 ano';
+  }else{
+    rotuloCas.textContent=`Data Casamento • ${casado} ${casado===1?'ano':'anos'} • Bodas de ${bodas[casado]||casado+' anos'}`;
+  }
+}
+$('dataNascimento').addEventListener('input',atualizarRotulosDatas);
+$('dataCasamento').addEventListener('input',atualizarRotulosDatas);
+
+function progresso(){
+  atualizarRotulosDatas();
+  const casado=$('estadoCivil').value.trim().toUpperCase()==='CASADO';
+  $('dataCasamento').disabled=!casado;
+  $('nomeConjuge').disabled=!casado;
+  $('conjugeCrente').disabled=!casado;
+  if(!casado){
+    $('dataCasamento').value=''; dados.dataCasamento='';
+    $('nomeConjuge').value=''; dados.nomeConjuge='';
+    $('conjugeCrente').value=''; dados.conjugeCrente='';
+    atualizarRotulosDatas();
+  }
+  const cheios=campos.filter(i=>i.value.trim()).length;
+  const pct=Math.round(cheios/campos.length*100);
+  $('barra').style.width=pct+'%';
+  $('progressoTxt').textContent=`${cheios} de ${campos.length} campos preenchidos • ${pct}%`;
 }
 
-@media(max-height:500px) and (orientation:landscape){
-  .top{padding:10px 14px}
-  .foto{width:56px;height:68px}
-  .modalCaixa{max-height:92dvh}
+function salvar(){
+  localStorage.setItem('fichaObreiro',JSON.stringify(dados));
+  progresso();
 }
 
-@media print{.rodape,.barra,#progressoTxt,.modalFundo{display:none}body{background:#fff;padding:0}details{box-shadow:none;break-inside:avoid}}
+function mostrarFoto(){
+  $('fotoBox').innerHTML=(dados.foto?`<img src="${dados.foto}">`:'📷<br>Foto')
+    +'<input type="file" id="foto" accept="image/*" hidden>';
+  $('foto').onchange=e=>{
+    const arq=e.target.files[0]; if(!arq)return;
+    const img=new Image();
+    img.onload=()=>{
+      const tela=document.createElement('canvas');
+      tela.width=240; tela.height=300;
+      const ctx=tela.getContext('2d');
+      const escala=Math.max(240/img.width,300/img.height);
+      const larg=img.width*escala, alt=img.height*escala;
+      ctx.drawImage(img,(240-larg)/2,(300-alt)/2,larg,alt);
+      dados.foto=tela.toDataURL('image/jpeg',0.7);
+      mostrarFoto();
+      salvar();
+      URL.revokeObjectURL(img.src);
+    };
+    img.src=URL.createObjectURL(arq);
+  };
+}
+mostrarFoto();
+
+let segurandoFoto=false;
+$('fotoBox').addEventListener('contextmenu',e=>{
+  if(!dados.foto)return;
+  e.preventDefault();
+  segurandoFoto=true;
+  mostrarMsg('Apagar foto','Apagar a foto desta ficha?',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Apagar',classe:'btnModalPerigo',acao:()=>{
+      dados.foto='';
+      mostrarFoto();
+      salvar();
+    }}
+  ]);
+});
+$('fotoBox').addEventListener('click',e=>{
+  if(segurandoFoto){e.preventDefault();segurandoFoto=false;}
+});
+
+$('btnLimpar').onclick=()=>{
+  mostrarMsg('Limpar ficha','Limpar toda a ficha? Isso apaga o rascunho salvo neste aparelho.',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Limpar',classe:'btnModalPerigo',acao:()=>{
+      localStorage.removeItem('fichaObreiro');
+      location.reload();
+    }}
+  ]);
+};
+$('btnImprimir').onclick=()=>{
+  document.querySelectorAll('details').forEach(d=>d.open=true); print();
+};
+
+$('btnPesquisar').onclick=()=>{
+  const cpf=$('cpf').value.replace(/\D/g,'');
+  if(cpf.length!==11){
+    mostrarMsg('Pesquisar','Preencha o CPF completo para pesquisar.',null,'erro');
+    $('cpf').focus();
+    return;
+  }
+  ultimaBusca='';
+  buscarCadastro(true);
+};
+
+$('btnSalvar').onclick=async()=>{
+  dados.matriculaLocal=normalizarMat($('matriculaLocal').value);
+  $('matriculaLocal').value=dados.matriculaLocal;
+  salvar();
+  const btn=$('btnSalvar');
+  btn.disabled=true;
+  btn.textContent='Salvando...';
+  const parar=mostrarCarregando('Salvando a ficha...');
+  try{
+    const resp=await fetch(API_SALVAR,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(dados)
+    });
+    const texto=await resp.text();
+    parar();
+    await new Promise(r=>setTimeout(r,350));
+    let retorno;
+    try{
+      retorno=JSON.parse(texto);
+    }catch(e){
+      mostrarMsg('Não salvou','O script respondeu outra coisa (código '+resp.status+'):\n\n'+texto.slice(0,300));
+      return;
+    }
+    if(retorno.foto){dados.foto=retorno.foto;mostrarFoto();salvar();}
+    if(retorno.senha){dados.senha=retorno.senha;salvar();}
+    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300));
+  }catch(erro){
+    parar();
+    mostrarMsg('Não salvou','Erro no envio: '+erro.message+'\n\nO rascunho continua salvo neste aparelho.');
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Salvar ficha';
+  }
+};
+
+let buscando=false, ultimaBusca='';
+async function chamarBusca(senha){
+  const resp=await fetch(API_SALVAR,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({
+      acao:'buscar',
+      matriculaLocal:normalizarMat($('matriculaLocal').value),
+      cpf:$('cpf').value.replace(/\D/g,''),
+      senha:senha||''
+    })
+  });
+  return resp.json();
+}
+
+function mostrarCarregando(texto){
+  mostrarMsg('Aguarde',texto||'Buscando seus dados...',[]);
+  const caixa=modal.querySelector('.modalCaixa');
+  const barra=document.createElement('div');
+  barra.className='campoSenha';
+  barra.style.cssText='margin-top:14px;height:10px;background:#c7d8ec;border-radius:99px;overflow:hidden';
+  barra.innerHTML='<i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#0a3a8a,#1555d6);border-radius:99px;transition:width .25s"></i>';
+  const pct=document.createElement('p');
+  pct.className='campoSenha';
+  pct.style.cssText='margin:8px 0 0;text-align:center;font-size:13px;font-weight:900;color:#0a3a8a';
+  pct.textContent='0%';
+  caixa.insertBefore(barra,modal.querySelector('.modalBotoes'));
+  caixa.insertBefore(pct,modal.querySelector('.modalBotoes'));
+  modal.querySelector('.modalBotoes').style.display='none';
+  let valor=0;
+  const relogio=setInterval(()=>{
+    valor=Math.min(90,valor+Math.random()*14);
+    barra.firstChild.style.width=valor+'%';
+    pct.textContent=Math.round(valor)+'%';
+  },250);
+  return ()=>{
+    clearInterval(relogio);
+    barra.firstChild.style.width='100%';
+    pct.textContent='100%';
+    modal.querySelector('.modalBotoes').style.display='';
+  };
+}
+
+function pedirSenha(aviso,tipo){
+  const campoSenha=document.createElement('input');
+  campoSenha.className='campoSenha';
+  campoSenha.type='password';
+  campoSenha.autocomplete='off';
+  campoSenha.autocapitalize='characters';
+  campoSenha.autocorrect='off';
+  campoSenha.spellcheck=false;
+  campoSenha.maxLength=6;
+  campoSenha.placeholder='••••••';
+  campoSenha.style.cssText='margin-top:12px;text-align:center;font-size:22px;letter-spacing:6px;height:48px';
+  mostrarMsg('Senha',aviso||'Esse cadastro já existe. Digite a senha de 6 caracteres para abrir a ficha.',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Entrar',classe:'btnModalOk',acao:async()=>{
+      const senha=campoSenha.value.trim().toUpperCase();
+      if(senha.length!==6){
+        pedirSenha('Informe a senha de 6 caracteres para entrar.','erro');
+        return;
+      }
+      const parar=mostrarCarregando('Conferindo a senha e buscando seus dados...');
+      try{
+        const retorno=await chamarBusca(senha);
+        parar();
+        await new Promise(r=>setTimeout(r,350));
+        if(retorno.senhaErrada){
+          pedirSenha('Senha incorreta para essa matrícula/CPF. Confira e tente de novo.','erro');
+          return;
+        }
+        if(retorno.dados)carregarFicha(retorno.dados);
+      }catch(e){
+        parar();
+        pedirSenha('Não consegui conferir. Confira a internet e tente de novo.','erro');
+      }
+    }}
+  ],tipo);
+  modal.querySelector('.modalCaixa').insertBefore(campoSenha,modal.querySelector('.modalBotoes'));
+  const btnEntrar=modal.querySelector('.modalBotoes').children[1];
+  const conferir=()=>{
+    campoSenha.value=campoSenha.value.toUpperCase();
+    const pronto=campoSenha.value.trim().length===6;
+    btnEntrar.disabled=!pronto;
+    btnEntrar.style.opacity=pronto?'1':'.45';
+  };
+  campoSenha.addEventListener('input',conferir);
+  conferir();
+  campoSenha.focus();
+}
+
+
+function carregarFicha(registro){
+  Object.assign(dados,registro);
+  dados.matriculaLocal=normalizarMat(dados.matriculaLocal);
+  campos.forEach(inp=>{
+    inp.value=dados[inp.id]||'';
+    if(inp.classList.contains('lista')||inp.id==='congregacao')
+      inp.value=inp.value.toUpperCase();
+  });
+  ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
+    if($(id))$(id).textContent=titulo(dados[id])||'—';
+  });
+  mostrarFoto();
+  salvar();
+  mostrarMsg('Cadastro encontrado','A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
+}
+
+async function buscarCadastro(mostrar){
+  const mat=normalizarMat($('matriculaLocal').value);
+  const cpf=$('cpf').value.replace(/\D/g,'');
+  if(!mat&&cpf.length!==11)return;
+  const chave=mat+'|'+cpf;
+  if(buscando||chave===ultimaBusca)return;
+  buscando=true; ultimaBusca=chave;
+  const parar=mostrar?mostrarCarregando('Pesquisando esse cadastro...'):()=>{};
+  try{
+    const retorno=await chamarBusca('');
+    parar();
+    if(mostrar)await new Promise(r=>setTimeout(r,350));
+    if(retorno.pedeSenha)pedirSenha();
+    else if(mostrar)mostrarMsg('Pesquisar','Não achei cadastro com essa matrícula/CPF. Pode preencher a ficha normalmente.',null,'erro');
+  }catch(erro){
+    parar();
+    if(mostrar)mostrarMsg('Pesquisar','Não consegui pesquisar. Confira a internet e tente de novo.');
+  }finally{
+    buscando=false;
+  }
+}
+
+function formatarMatricula(){
+  const campo=$('matriculaLocal');
+  campo.value=normalizarMat(campo.value);
+  dados.matriculaLocal=campo.value;
+  salvar();
+}
+$('matriculaLocal').addEventListener('blur',formatarMatricula);
+
+campos.forEach((inp,i)=>{
+  inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'&&e.key!=='Tab')return;
+    e.preventDefault();
+    const direcao=e.shiftKey?-1:1;
+    let j=i+direcao;
+    while(j>=0&&j<campos.length&&(campos[j].disabled||campos[j].offsetParent===null))j+=direcao;
+    if(campos[j]){
+      campos[j].focus();
+      campos[j].select();
+    }else if(direcao>0){
+      $('btnSalvar').focus();
+    }
+  });
+});
+
+progresso();
