@@ -201,3 +201,23 @@ box-shadow:0 22px 50px rgba(15,42,74,.35)}
 }
 
 @media print{.rodape,.barra,#progressoTxt,.modalFundo{display:none}body{background:#fff;padding:0}details{box-shadow:none;break-inside:avoid}}
+
+/* ===== FUNCAO ECLESIASTICA - CELULAR ===== */
+@media(max-width:699px){
+  /* Setor | Endereco | Bairro | Cidade */
+  .f:has(#setor){flex:0 0 calc(16% - 6px)}
+  .f:has(#endCong){flex:0 0 calc(44% - 6px)}
+  .f:has(#bairroCong){flex:0 0 calc(20% - 6px)}
+  .f:has(#cidadeCong){flex:0 0 calc(20% - 6px)}
+
+  /* Denominacao da conversao | Cidade */
+  .f:has(#denomConversao){flex:0 0 calc(70% - 4px)}
+  .f:has(#cidadeConversao){flex:0 0 calc(30% - 4px)}
+
+  /* Batismo nas aguas | Batismo no Espirito | Dizimista? | Oferta de missoes? | Ofertante milho? */
+  .f:has(#batAguas){flex:0 0 calc(22% - 6px)}
+  .f:has(#batEspiritoSanto){flex:0 0 calc(22% - 6px)}
+  .f:has(#dizimista){flex:0 0 calc(18% - 6px)}
+  .f:has(#ofertaMissoes){flex:0 0 calc(19% - 6px)}
+  .f:has(#ofertanteMilho){flex:0 0 calc(19% - 6px)}
+}
