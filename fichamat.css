@@ -58,7 +58,7 @@ details h3:first-of-type{border-top:none;padding-top:0;margin-top:2px}
 .f:has(#funcaoCongregacao,#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
 /* ===== FIM DOS TAMANHOS ===== */
 
-label{font-size:9px;font-weight:800;color:#5b6b7f;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+label{font-size:9px;font-weight:800;color:#5b6b7f;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}
 input{width:100%;height:30px;border:1px solid #d3dde9;border-radius:10px;background:#fbfcfe;
 padding:1px 8px;font:inherit;font-size:13px;font-weight:600;color:#0a3a8a;outline:none;
 -webkit-appearance:none;appearance:none}
@@ -156,9 +156,10 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
   .f:has(#complemento){flex:0 0 calc(30% - 6px)}
   .f:has(#situacaoResidencial){flex:0 0 calc(34% - 6px)}
   .f:has(#cidade){flex:0 0 calc(36% - 6px)}
+  .f:has(#congregacao){flex:0 0 calc(40% - 6px)}
   .f:has(#setor){flex:0 0 calc(16% - 6px)}
-  .f:has(#endCong){flex:0 0 calc(44% - 6px)}
-  .f:has(#bairroCong){flex:0 0 calc(20% - 6px)}
+  .f:has(#endCong){flex:1 1 0}
+  .f:has(#bairroCong){flex:1 1 0}
   .f:has(#cidadeCong){flex:0 0 calc(20% - 6px)}
   .f:has(#denomConversao){flex:0 0 calc(70% - 4px)}
   .f:has(#cidadeConversao){flex:0 0 calc(30% - 4px)}
@@ -208,7 +209,9 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
   .f:has(#denomConversao){flex:1 1 120px}
   .f:has(#assinatura){flex:1 1 520px}
   .f:has(#nomePai,#nomeMae,#email){flex:1 1 200px}
-  .f:has(#congregacao){flex:2 1 0}
+  .f:has(#congregacao){flex:0 0 calc(46% - 10px)}
+  .f:has(#endCong){flex:1 1 0}
+  .f:has(#bairroCong){flex:1 1 0}
   .f:has(#funcaoCongregacao,#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
   label{font-size:10px}
   input{height:32px;padding:1px 10px;font-size:13px}
@@ -237,3 +240,27 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
 
 /* ===== OCULTO POR ENQUANTO ===== */
 .f:has(#assinatura){display:none}
+
+/* ===== LISTA POR CIMA DO RODAPE ===== */
+details:focus-within{z-index:70}
+.f:has(#funcaoEclesiastica) .listaMenu{min-width:320px;max-width:92vw}
+.f:has(#funcaoEclesiastica) .listaMenu button{font-size:11px;padding:7px 10px;min-height:30px}
+
+/* ===== CIDADE DA CONVERSAO MAIOR ===== */
+.f:has(#cidadeConversao){flex:1 1 170px}
+
+/* ===== TITULO DENTRO DA SECAO ===== */
+.tituloSecao{font-size:15px}
+
+/* ===== FUNCAO CONSELHO MAIOR, COMADEBG MENOR ===== */
+.f:has(#funcaoEclesiastica){flex:2 1 0}
+.f:has(#denomConversao){flex:0 0 104px}
+
+/* ===== RODAPE DA SECAO ===== */
+.rodapeSecao{display:flex;gap:18px;flex-wrap:wrap;padding:6px 12px 10px;border-top:1px solid #c9d8ea;margin:0 12px;font-size:11px;font-weight:700;color:#5b6b7f}
+.rodapeSecao b{color:#0a3a8a}
+
+/* ===== DEPARTAMENTO E OS 3 NA MESMA LINHA ===== */
+.f:has(#departamento){flex:2.4 1 0}
+.f:has(#funcaoDepartamento){flex:1.5 1 0}
+.f:has(#dizimista,#ofertaMissoes,#ofertanteMilho){flex:.8 1 0}
