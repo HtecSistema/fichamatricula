@@ -250,6 +250,7 @@ function atualizarRotulosDatas(){
 $('dataNascimento').addEventListener('input',atualizarRotulosDatas);
 $('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 
+
 function progresso(){
   atualizarRotulosDatas();
   const casado=$('estadoCivil').value.trim().toUpperCase().startsWith('CASAD');
@@ -262,11 +263,24 @@ function progresso(){
     $('conjugeCrente').value=''; dados.conjugeCrente='';
     atualizarRotulosDatas();
   }
+  const recebido=$('recebido').value.trim().toUpperCase()==='SIM';
+  $('denomPertencia').disabled=!recebido;
+  $('meioRecebimento').disabled=!recebido;
+  $('dataRecebimento').disabled=!recebido;
+  $('funcaoExercicio').disabled=!recebido;
+  if(!recebido){
+    $('denomPertencia').value=''; dados.denomPertencia='';
+    $('meioRecebimento').value=''; dados.meioRecebimento='';
+    $('dataRecebimento').value=''; dados.dataRecebimento='';
+    $('funcaoExercicio').value=''; dados.funcaoExercicio='';
+  }
   const cheios=campos.filter(i=>i.value.trim()).length;
   const pct=Math.round(cheios/campos.length*100);
   $('barra').style.width=pct+'%';
   $('progressoTxt').textContent=`${cheios} de ${campos.length} campos preenchidos • ${pct}%`;
 }
+
+
 
 function salvar(){
   localStorage.setItem('fichaObreiro',JSON.stringify(dados));
@@ -318,6 +332,9 @@ $('btnLimpar').onclick=()=>{
   mostrarMsg('Limpar ficha','Desejas limpar toda a ficha?\nIsso apaga o rascunho salvo neste aparelho.',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
     {texto:'Limpar',classe:'btnModalPerigo',acao:()=>{
+      localStorage.setItem('secoesAbertas',JSON.stringify(
+        [...document.querySelectorAll('details')].map(d=>d.open)
+      ));
       localStorage.removeItem('fichaObreiro');
       localStorage.removeItem('naoMostrarBoasVindas');
       location.reload();
@@ -762,3 +779,38 @@ setInterval(() => {
     salvar();
   }
 }, 300);
+
+/* ===== LIMPAR: MANTER CAIXAS ABERTAS ===== */
+const secoesAbertas=JSON.parse(localStorage.getItem('secoesAbertas')||'null');
+if(secoesAbertas){
+  document.querySelectorAll('details').forEach((d,i)=>d.open=!!secoesAbertas[i]);
+  localStorage.removeItem('secoesAbertas');
+}
+
+/* ===== ULTIMO CAMPO: ABRIR PROXIMA CAIXA ===== */
+document.querySelectorAll('details').forEach((secao,idx,secoes)=>{
+  const camposSecao=[...secao.querySelectorAll('input')].filter(i=>i.id!=='foto');
+  const ultimo=camposSecao[camposSecao.length-1];
+  if(!ultimo)return;
+
+  function abrirProxima(){
+    const proxima=secoes[idx+1];
+    if(!proxima)return;
+    proxima.open=true;
+    const primeiro=proxima.querySelector('input:not(:disabled)');
+    if(primeiro){primeiro.focus();primeiro.select();}
+  }
+
+  ultimo.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||(e.key==='Tab'&&!e.shiftKey))abrirProxima();
+  });
+
+  ultimo.addEventListener('blur',()=>{
+    setTimeout(()=>{
+      if(!ultimo.value.trim())return;
+      if(secao.contains(document.activeElement))return;
+      if(secoes[idx+1]&&secoes[idx+1].open)return;
+      abrirProxima();
+    },200);
+  });
+});
