@@ -272,7 +272,7 @@ details:focus-within{z-index:70}
 .top h1{margin:1px 0;font-size:clamp(15px,4.2vw,18px)}
 .top p{font-size:10px}
 
-/* ===== BOTOES POR CIMA DA CAIXA, LISTA POR CIMA DOS BOTOES ===== */
+/* ===== BOTOES POR CIMA DA CAIXA, LISTA POR CIMA DOS BOTOES ===== */a
 details:focus-within{z-index:auto}
 .listaMenu{z-index:70}
 .rodape{z-index:60}
