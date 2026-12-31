@@ -215,6 +215,29 @@ $('cep').addEventListener('input',async()=>{
   }catch(e){}
 });
 
+/* ===== TELEFONES: (00) 00000-0000 ===== */
+function mascaraTelefone(v){
+  v=String(v||'').replace(/\D/g,'').slice(0,11);
+  if(v.length>6)return '('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+  if(v.length>2)return '('+v.slice(0,2)+') '+v.slice(2);
+  if(v.length===2)return '('+v+')';
+  if(v.length===1)return '('+v;
+  return '';
+}
+['whatsapp','foneTrabalho'].forEach(id=>{
+  const campo=$(id);
+  if(!campo)return;
+  campo.inputMode='numeric';
+  campo.maxLength=15;
+  campo.placeholder='(00) 00000-0000';
+  campo.value=mascaraTelefone(campo.value);
+  dados[id]=campo.value;
+  campo.addEventListener('input',()=>{
+    campo.value=mascaraTelefone(campo.value);
+    dados[id]=campo.value;
+    salvar();
+  });
+});
 const bodas=['','Papel','Algodão','Couro','Flores','Madeira','Açúcar','Latão','Barro','Cerâmica','Estanho','Aço','Seda','Linho','Marfim','Cristal','Safira','Rosa','Turquesa','Água-marinha','Porcelana','Zircão','Louça','Palha','Opala','Prata','Alexandrita','Crisoprásio','Hematita','Erva','Pérola','Nácar','Pinho','Crizopala','Oliveira','Coral','Cedro','Aventurina','Carvalho','Mármore','Esmeralda','Seda','Prata dourada','Azeviche','Carbonato','Rubi','Alabastro','Jaspe','Granito','Heliotrópio','Ouro','Bronze','Antimônio','Cereja','Níquel','Ametista','Cereja','Mogno','Vidro','Cobre','Diamante','Perfume','Safira azul','Platina','Cromo','Zinco','Cádmio','Vinho','Água','Brilhante','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho','Ébano','Álamo','Macieira','Aveleira','Carvalho'];
 
 function anosCompletos(data){
@@ -513,7 +536,10 @@ $('btnSalvar').onclick=async()=>{
     const resp=await fetch(API_SALVAR,{
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify(dados)
+      body:JSON.stringify({...dados,
+        whatsapp:$('whatsapp').value.replace(/\D/g,''),
+        foneTrabalho:$('foneTrabalho').value.replace(/\D/g,'')
+      })
     });
     const texto=await resp.text();
     parar();
@@ -651,6 +677,10 @@ function carregarFicha(registro){
       inp.value=inp.value.toUpperCase();
   });
   formatarCpf();
+  $('whatsapp').value=mascaraTelefone($('whatsapp').value);
+  dados.whatsapp=$('whatsapp').value;
+  $('foneTrabalho').value=mascaraTelefone($('foneTrabalho').value);
+  dados.foneTrabalho=$('foneTrabalho').value;
   ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
     if($(id))$(id).textContent=titulo(dados[id])||'—';
   });
