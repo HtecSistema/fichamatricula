@@ -254,7 +254,8 @@ $('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 function travarGrauCurso(){
   const ct=$('cursoTeologico'), grau=$('grauTeologico');
   if(!ct||!grau)return;
-  const libera=ct.value.trim().toUpperCase()==='SIM';
+  const valor=ct.value.trim().toUpperCase();
+  const libera=valor==='SIM'||valor==='CURSANDO';
   grau.disabled=!libera;
   grau.classList.toggle('travado',!libera);
   if(!libera){grau.value=''; dados.grauTeologico='';}
