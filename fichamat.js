@@ -153,6 +153,10 @@ function montarLista(inp,opcoes,aoEscolher){
         menu.classList.remove('aberta');
         if(atual.aoEscolher)atual.aoEscolher(escolhido);
         salvar();
+        const i=campos.indexOf(inp);
+        let j=i+1;
+        while(j<campos.length&&(campos[j].disabled||campos[j].offsetParent===null))j++;
+        if(campos[j]){campos[j].focus();campos[j].select();}
       };
     });
   }
@@ -233,7 +237,6 @@ function atualizarRotulosDatas(){
     const faixa=idade<=11?'Criança':idade<=17?'Adolescente':idade<=29?'Jovem':idade<=59?'Adulto':'Idoso';
     rotuloNasc.textContent=`Idade • ${idade} ${idade===1?'ano':'anos'} • ${faixa}`;
   }
-
   const rotuloCas=$('dataCasamento').closest('.f').querySelector('label');
   const casado=anosCompletos($('dataCasamento').value);
   if(casado===null){
@@ -249,7 +252,7 @@ $('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 
 function progresso(){
   atualizarRotulosDatas();
-  const casado=$('estadoCivil').value.trim().toUpperCase()==='CASADO';
+  const casado=$('estadoCivil').value.trim().toUpperCase().startsWith('CASAD');
   $('dataCasamento').disabled=!casado;
   $('nomeConjuge').disabled=!casado;
   $('conjugeCrente').disabled=!casado;
@@ -363,7 +366,7 @@ const obrigatorios=[
 let liberadoAdm=false;
 
 function faltandoObrigatorios(){
-  const casado=$('estadoCivil').value.trim().toUpperCase()==='CASADO';
+  const casado=$('estadoCivil').value.trim().toUpperCase().startsWith('CASAD');
   return obrigatorios.filter(([id])=>{
     if(id==='nomeConjuge'&&!casado)return false;
     return !$(id).value.trim();
@@ -449,7 +452,6 @@ $('btnSalvar').onclick=async()=>{
       return;
     }
   }
-
   dados.matriculaLocal=normalizarMat($('matriculaLocal').value);
   $('matriculaLocal').value=dados.matriculaLocal;
   salvar();
@@ -694,3 +696,69 @@ function mostrarBoasVindas(){
   });
 }
 mostrarBoasVindas();
+
+const siglas = {
+  "BRASA VIVA": "UMADEMP",
+  "HEROINAS": "UFADEMP",
+  "HEROIS": "UDVADEMP",
+  "JARDIM DE DEUS": "UCADEMP",
+  "NOVO DISCIPULO": "UNDIADEMP",
+  "SHALOM": "UNAADEMP",
+  "ESCOLA BIBLICA DOMINICAL": "EBD",
+  "MISSOES": "SEMADEMP",
+  "TARDE DA VITORIA": "SETVADEMP"
+};
+setInterval(() => {
+  const d = document.getElementById("departamento").value.trim().toUpperCase();
+  dados.sigla = siglas[d] || "";
+  document.getElementById("siglaTxt").textContent = dados.sigla || "—";
+}, 300);
+
+const minusculas = ["de","da","do","das","dos","e","em","a","o","as","os","ao","à"];
+const maiusculas = ["comadebg","cgadb","cpf","rg","uf","cep"];
+document.querySelectorAll(".f label").forEach(l => {
+  l.textContent = l.textContent.trim().toLowerCase().split(" ").map((p, i) =>
+    maiusculas.includes(p) ? p.toUpperCase() :
+    (i > 0 && minusculas.includes(p)) ? p : p.charAt(0).toUpperCase() + p.slice(1)
+  ).join(" ");
+});
+
+const hoje = new Date();
+const dd = String(hoje.getDate()).padStart(2, "0");
+const mm = String(hoje.getMonth() + 1).padStart(2, "0");
+dados.dataFicha = dd + "/" + mm + "/" + hoje.getFullYear();
+$("dataFicha").value = dados.dataFicha;
+$("dataFicha").disabled = true;
+salvar();
+
+document.querySelectorAll("details summary").forEach(s => {
+  s.addEventListener("click", () => {
+    const secao = s.parentElement;
+    setTimeout(() => {
+      if (!secao.open) return;
+      const primeiro = secao.querySelector("input:not(:disabled)");
+      if (primeiro) { primeiro.focus(); primeiro.select(); }
+    }, 50);
+  });
+});
+
+/* ===== ESTADO CIVIL CONFORME O SEXO ===== */
+const paresEstadoCivil = [
+  ["Casado","Casada"],["Viuvo","Viuva"],["Solteiro","Solteira"],
+  ["Divorciado","Divorciada"]
+];
+let sexoAnterior = "";
+setInterval(() => {
+  const sexo = $("sexo").value.trim().toUpperCase();
+  if (sexo === sexoAnterior) return;
+  sexoAnterior = sexo;
+  const fem = sexo === "FEMININO";
+  montarLista($("estadoCivil"), paresEstadoCivil.map(p => fem ? p[1] : p[0]));
+  const atual = $("estadoCivil").value.trim().toUpperCase();
+  const par = paresEstadoCivil.find(p => p[0].toUpperCase() === atual || p[1].toUpperCase() === atual);
+  if (par) {
+    $("estadoCivil").value = (fem ? par[1] : par[0]).toUpperCase();
+    dados.estadoCivil = $("estadoCivil").value;
+    salvar();
+  }
+}, 300);
