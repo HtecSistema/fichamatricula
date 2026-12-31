@@ -59,7 +59,7 @@ details h3:first-of-type{border-top:none;padding-top:0;margin-top:2px}
 /* ===== FIM DOS TAMANHOS ===== */
 
 label{font-size:9px;font-weight:800;color:#5b6b7f;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}
-input{width:100%;height:30px;border:1px solid #d3dde9;border-radius:10px;background:#fbfcfe;
+input{width:100%;height:30px;border:1px solid #b9cadd;border-radius:10px;background:#fbfcfe;
 padding:1px 8px;font:inherit;font-size:13px;font-weight:600;color:#0a3a8a;outline:none;
 -webkit-appearance:none;appearance:none}
 input::placeholder{color:#8fb0d8}
@@ -67,7 +67,7 @@ input.lista,#congregacao{text-transform:uppercase}
 input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
 input:disabled{opacity:.45;background:#e3eaf3}
 .valor{height:30px;display:flex;align-items:center;
-border:1px solid #d3dde9;border-radius:10px;background:#eef3f9;
+border:1px solid #b9cadd;border-radius:10px;background:#eef3f9;
 padding:1px 8px;font-size:12px;font-weight:800;color:#0a3a8a;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .listaWrap{position:relative}
@@ -264,3 +264,26 @@ details:focus-within{z-index:70}
 .f:has(#departamento){flex:2.4 1 0}
 .f:has(#funcaoDepartamento){flex:1.5 1 0}
 .f:has(#dizimista,#ofertaMissoes,#ofertanteMilho){flex:.8 1 0}
+
+/* ===== TOPO MAIS BAIXO AINDA ===== */
+.top{padding:8px 12px;gap:10px}
+.foto{width:44px;height:54px;font-size:10px}
+.top small{font-size:10px}
+.top h1{margin:1px 0;font-size:clamp(15px,4.2vw,18px)}
+.top p{font-size:10px}
+
+/* ===== BOTOES POR CIMA DA CAIXA, LISTA POR CIMA DOS BOTOES ===== */
+details:focus-within{z-index:auto}
+.listaMenu{z-index:70}
+.rodape{z-index:60}
+
+/* ===== TODOS OS BOTOES MAIS BAIXOS ===== */
+.rodape{padding:6px}
+.rodape button{height:40px}
+.modalBotoes button{height:40px}
+.listaMenu button{min-height:30px}
+.modalFechar{width:30px;height:30px}
+
+/* ===== BOTOES DO RODAPE TODOS IGUAIS ===== */
+.rodape button{flex:1 1 0;min-width:0;padding:0 2px}
+#btnAdm,#btnAdm.liberado{flex:1 1 0}
