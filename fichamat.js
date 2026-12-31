@@ -251,6 +251,15 @@ $('dataNascimento').addEventListener('input',atualizarRotulosDatas);
 $('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 
 
+function travarGrauCurso(){
+  const ct=$('cursoTeologico'), grau=$('grauTeologico');
+  if(!ct||!grau)return;
+  const libera=ct.value.trim().toUpperCase()==='SIM';
+  grau.disabled=!libera;
+  grau.classList.toggle('travado',!libera);
+  if(!libera){grau.value=''; dados.grauTeologico='';}
+}
+
 function progresso(){
   atualizarRotulosDatas();
   const casado=$('estadoCivil').value.trim().toUpperCase().startsWith('CASAD');
@@ -274,12 +283,12 @@ function progresso(){
     $('dataRecebimento').value=''; dados.dataRecebimento='';
     $('funcaoExercicio').value=''; dados.funcaoExercicio='';
   }
+  travarGrauCurso();
   const cheios=campos.filter(i=>i.value.trim()).length;
   const pct=Math.round(cheios/campos.length*100);
   $('barra').style.width=pct+'%';
   $('progressoTxt').textContent=`${cheios} de ${campos.length} campos preenchidos • ${pct}%`;
 }
-
 
 
 function salvar(){
@@ -439,6 +448,23 @@ $('btnAdm').onclick=()=>{
   ]);
 };
 
+/* ===== IR DIRETO PRO CAMPO PENDENTE ===== */
+function irParaCampo(id){
+  const campo=$(id);
+  if(!campo)return;
+  const secao=campo.closest('details');
+  if(secao)secao.open=true;
+  setTimeout(()=>{
+    campo.scrollIntoView({behavior:'smooth',block:'center'});
+    campo.focus({preventScroll:true});
+    campo.select();
+    campo.classList.remove('piscando');
+    void campo.offsetWidth;
+    campo.classList.add('piscando');
+    setTimeout(()=>campo.classList.remove('piscando'),3200);
+  },50);
+}
+
 $('btnSalvar').onclick=async()=>{
   for(const [campo,atual] of listas){
     const valor=campo.value.trim();
@@ -464,8 +490,14 @@ $('btnSalvar').onclick=async()=>{
     const faltando=faltandoObrigatorios();
     if(faltando.length){
       mostrarMsg('Campos obrigatórios','Falta preencher:\n\n• '+faltando.map(f=>f[1]).join('\n• '),[
-        {texto:'Entendi',classe:'btnModalOk'}
+        {texto:'Entendi',classe:'btnModalOk',acao:()=>irParaCampo(faltando[0][0])}
       ],'erro');
+      const fechar=modal.querySelector('.modalFechar');
+      fechar.onclick=()=>{
+        modal.classList.remove('aberta');
+        fechar.onclick=()=>modal.classList.remove('aberta');
+        irParaCampo(faltando[0][0]);
+      };
       return;
     }
   }
@@ -494,7 +526,7 @@ $('btnSalvar').onclick=async()=>{
     }
     if(retorno.foto){dados.foto=retorno.foto;mostrarFoto();salvar();}
     if(retorno.senha){dados.senha=retorno.senha;salvar();}
-    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300));
+    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300),null,retorno.ok?undefined:'erro');
   }catch(erro){
     parar();
     mostrarMsg('Não salvou','Erro no envio: '+erro.message+'\n\nO rascunho continua salvo neste aparelho.');
@@ -595,6 +627,20 @@ function pedirSenha(aviso,tipo){
   campoSenha.focus();
 }
 
+
+/* ===== MATRICULA E CPF: NAO ALTERA DEPOIS DE ABRIR COM SENHA ===== */
+let matCpfTravados=false;
+function travarMatCpf(){
+  if(matCpfTravados)return;
+  matCpfTravados=true;
+  [['matriculaLocal','Matrícula Local'],['cpf','CPF']].forEach(([id,nome])=>{
+    $(id).disabled=true;
+    $(id).closest('.f').addEventListener('click',()=>{
+      mostrarMsg('Não pode alterar','O campo '+nome+' não pode ser alterado por aqui.\n\nSe precisar corrigir, procure o administrador.',null,'erro');
+    });
+  });
+}
+
 function carregarFicha(registro){
   Object.assign(dados,registro);
   dados.matriculaLocal=normalizarMat(dados.matriculaLocal);
@@ -609,6 +655,7 @@ function carregarFicha(registro){
   });
   mostrarFoto();
   salvar();
+  travarMatCpf();
   mostrarMsg('Cadastro encontrado','A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
 }
 
