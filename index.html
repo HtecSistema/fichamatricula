@@ -39,9 +39,9 @@
         <div class="corpo">
           <div class="f"><label>Recebido</label><input id="recebido" class="lista" data-opcoes="Sim|Não"></div>
           <div class="f"><label>Meio de recebimento</label><input id="meioRecebimento" class="lista" data-opcoes="Aclamação|Carta"></div>
+          <div class="f"><label>Data recebimento</label><input id="dataRecebimento" class="data"></div>
           <div class="f"><label>Denominação que pertencia</label><input id="denomPertencia"></div>
-          <div class="f"><label>Data do recebimento</label><input id="dataRecebimento" class="data"></div>
-          <div class="f"><label>Leitor Biblia</label><input id="lerBiblia" class="lista" data-opcoes="Sim|Não"></div>
+          <div class="f"><label>Qtd Leu Biblia</label><input id="lerBiblia" inputmode="numeric" pattern="[0-9]*" placeholder="0"></div>
           <div class="quebra"></div>
           <div class="f"><label>Função em exercício</label><input id="funcaoExercicio" class="lista" data-opcoes="Pastor|Evangelista|Presbítero|Diácono|Missionário|Missionária|Auxiliar"></div>
           <div class="f"><label>Observações Diversas</label><input id="Obs"></div>
@@ -104,11 +104,6 @@
         <summary>Função Eclesiastica | Outras informações</summary>
         <div class="corpo">
           <div class="f"><label>Congregação</label><input id="congregacao"></div>
-          <div class="f"><label>Setor</label><div class="valor" id="setor">—</div></div>
-          <div class="f"><label>Endereço</label><div class="valor" id="endCong">—</div></div>
-          <div class="f"><label>Bairro</label><div class="valor" id="bairroCong">—</div></div>
-          <div class="quebra"></div>
-          <div class="f"><label>Cidade</label><div class="valor" id="cidadeCong">—</div></div>
           <div class="f"><label>Função congregação</label><input id="funcaoCongregacao" class="lista" data-opcoes="Agente de Missoes|Assistente Social|Auxiliar|Coordenador|Coordenadora|Diretor de Patrimonio|Dirigente|Lider da Tarde da Vitoria|Lider de Adolescentes|Lider de Crianças|Lider de Diaconos|Lider de Discipulado|Lider de Jovens|Lider de Senhoras|Lider de Senhores|Porteira|Porteiro|Secretaria|Secretario|Sonoplasta|Superintendente|Tesoureira|Tesoureiro"></div>
           <div class="quebra"></div>
           <div class="f"><label>Função Eclesiastica</label><input id="funcaoIntegracao" class="lista" data-opcoes="Pastor|Evangelista|Presbítero|Diácono|Missionário|Missionária|Auxiliar"></div>
@@ -123,7 +118,8 @@
           <div class="f"><label>Of milho</label><input id="ofertanteMilho" class="lista" data-opcoes="Sim|Não"></div>
         </div>
         <div class="rodapeSecao">
-          <span>Nome da Conversão: <b>COMADEBG</b></span>
+          <span><b id="setor">—</b> - <b id="endCong">—</b> - <b id="bairroCong">—</b> - <b id="cidadeCong">—</b></span>
+          <span>Convensão: <b>COMADEBG</b></span>
           <span>Sigla Depto: <b id="siglaTxt">—</b></span>
         </div>
       </details>
