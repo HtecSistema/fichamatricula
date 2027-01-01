@@ -309,3 +309,30 @@ details:focus-within{z-index:auto}
 .f:focus-within{position:relative;z-index:65}
 .listaWrap{position:relative}
 .listaMenu{z-index:9999}
+
+
+/* ===== CELULAR: CAMPOS NESSA ORDEM ===== */
+@media(max-width:699px){
+  /* Dia Conversão | Cidade | Matrícula Local */
+  .corpo .f:has(#diaConversao){flex:0 0 calc(30% - 6px)}
+  .corpo .f:has(#cidadeConversao){flex:0 0 calc(38% - 6px)}
+  .corpo .f:has(#matriculaLocal){flex:0 0 calc(32% - 6px)}
+
+  /* COMADEBG | CGADB | Data */
+  .corpo .f:has(#matComadebg){flex:0 0 calc(36% - 6px)}
+  .corpo .f:has(#matCgab){flex:0 0 calc(32% - 6px)}
+  .corpo .f:has(#dataFicha){flex:0 0 calc(32% - 6px)}
+
+  /* Recebido | Meio de Recebimento | Data do Recebimento */
+  .corpo .f:has(#recebido){flex:0 0 calc(24% - 6px)}
+  .corpo .f:has(#meioRecebimento){flex:0 0 calc(40% - 6px)}
+  .corpo .f:has(#dataRecebimento){flex:0 0 calc(36% - 6px)}
+
+  /* Denominação Que Pertencia | Leitor Biblia */
+  .corpo .f:has(#denomPertencia){flex:0 0 calc(68% - 4px)}
+  .corpo .f:has(#lerBiblia){flex:0 0 calc(32% - 4px)}
+
+  /* Função em Exercício | Observações Diversas */
+  .corpo .f:has(#funcaoExercicio){flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#obsMatriculas){flex:0 0 calc(50% - 4px)}
+}
