@@ -335,3 +335,9 @@ border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
   .corpo:has(#recebido) .quebra{display:none}
   .corpo:has(#congregacao) .quebra{display:none}
 }
+
+/* ===== SETINHA DA LISTA ===== */
+.listaWrap input{padding-right:28px}
+.listaSeta{position:absolute;right:2px;top:50%;transform:translateY(-50%);
+width:26px;height:26px;border:none;background:none;cursor:pointer;
+font-size:14px;font-weight:900;color:#1555d6;line-height:1;padding:0}
