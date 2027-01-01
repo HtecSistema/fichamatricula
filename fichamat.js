@@ -94,6 +94,28 @@ campos.forEach(inp=>{
   });
 });
 
+/* ===== TODO CAMPO EM MAIUSCULO ===== */
+campos.forEach(inp=>{
+  inp.value=inp.value.toUpperCase();
+  dados[inp.id]=inp.value;
+
+  const deixarMaiusculo=()=>{
+    const pos=inp.selectionStart;
+    inp.value=inp.value.toUpperCase();
+    dados[inp.id]=inp.value;
+    try{inp.setSelectionRange(pos,pos);}catch(e){}
+  };
+
+  inp.addEventListener('input',()=>{
+    deixarMaiusculo();
+    salvar();
+  });
+  inp.addEventListener('blur',()=>{
+    deixarMaiusculo();
+    salvar();
+  });
+});
+
 const listas=new Map();
 function montarLista(inp,opcoes,aoEscolher){
   inp.autocomplete='off';
@@ -203,8 +225,8 @@ $('cep').addEventListener('input',async()=>{
     if(j.erro)return;
     const preencher=(id,valor)=>{
       if(!valor)return;
-      $(id).value=valor;
-      dados[id]=valor;
+      $(id).value=String(valor).toUpperCase();
+      dados[id]=$(id).value;
     };
     preencher('endereco',j.logradouro);
     preencher('bairro',j.bairro);
@@ -273,7 +295,6 @@ function atualizarRotulosDatas(){
 $('dataNascimento').addEventListener('input',atualizarRotulosDatas);
 $('dataCasamento').addEventListener('input',atualizarRotulosDatas);
 
-
 function travarGrauCurso(){
   const ct=$('cursoTeologico'), grau=$('grauTeologico');
   if(!ct||!grau)return;
@@ -313,7 +334,6 @@ function progresso(){
   $('barra').style.width=pct+'%';
   $('progressoTxt').textContent=`${cheios} de ${campos.length} campos preenchidos • ${pct}%`;
 }
-
 
 function salvar(){
   localStorage.setItem('fichaObreiro',JSON.stringify(dados));
@@ -654,7 +674,6 @@ function pedirSenha(aviso,tipo){
   campoSenha.focus();
 }
 
-
 /* ===== MATRICULA E CPF: NAO ALTERA DEPOIS DE ABRIR COM SENHA ===== */
 let matCpfTravados=false;
 function travarMatCpf(){
@@ -672,9 +691,8 @@ function carregarFicha(registro){
   Object.assign(dados,registro);
   dados.matriculaLocal=normalizarMat(dados.matriculaLocal);
   campos.forEach(inp=>{
-    inp.value=dados[inp.id]||'';
-    if(inp.classList.contains('lista')||inp.id==='congregacao')
-      inp.value=inp.value.toUpperCase();
+    inp.value=String(dados[inp.id]||'').toUpperCase();
+    dados[inp.id]=inp.value;
   });
   formatarCpf();
   $('whatsapp').value=mascaraTelefone($('whatsapp').value);
@@ -767,7 +785,6 @@ campos.forEach((inp,i)=>{
 });
 
 progresso();
-
 
 function mostrarBoasVindas(){
   if(localStorage.getItem('naoMostrarBoasVindas'))return;
