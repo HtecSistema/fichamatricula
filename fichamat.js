@@ -637,7 +637,7 @@ function pedirSenha(aviso,tipo){
   campoSenha.maxLength=6;
   campoSenha.placeholder='••••••';
   campoSenha.style.cssText='margin-top:12px;text-align:center;font-size:22px;letter-spacing:6px;height:48px';
-  mostrarMsg('Senha',aviso||'Cadastro Localizado. Digite a senha de 6 caracteres para abrir a ficha.',[
+  mostrarMsg('Senha',aviso||'Cadastro Localizado.\nDigite sua senha de 6 caracteres p/ abrir sua ficha.\n\nLembrando que esta senha é a mesma do ST-Vinculum',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
     {texto:'Entrar',classe:'btnModalOk',acao:async()=>{
       const senha=campoSenha.value.trim().toUpperCase();
