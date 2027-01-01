@@ -318,3 +318,12 @@ border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
 }
 
 @media print{.rodape,.barra,#progressoTxt,.modalFundo{display:none}body{background:#fff;padding:0}details{box-shadow:none;break-inside:avoid}}
+
+  /* Consagrações: cidade | denominação | data */
+  .corpo:has(#cidadeAuxiliar) .quebra{display:none}
+  .corpo .f:has(#cidadeAuxiliar,#cidadeDiaconato,#cidadeMissionario,
+  #cidadePresbitero,#cidadeEvangelista,#cidadePastor){flex:0 0 calc(38% - 6px)}
+  .corpo .f:has(#denomAuxiliar,#denomDiaconato,#denomMissionario,
+  #denomPresbitero,#denomEvangelista,#denomPastor){flex:0 0 calc(38% - 6px)}
+  .corpo .f:has(#dataAuxiliar,#dataDiaconato,#dataMissionario,
+  #dataPresbitero,#dataEvangelista,#dataPastor){flex:0 0 calc(24% - 6px)}
