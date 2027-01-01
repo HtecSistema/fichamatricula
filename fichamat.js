@@ -637,7 +637,7 @@ function pedirSenha(aviso,tipo){
   campoSenha.maxLength=6;
   campoSenha.placeholder='••••••';
   campoSenha.style.cssText='margin-top:12px;text-align:center;font-size:22px;letter-spacing:6px;height:48px';
-  mostrarMsg('Senha',aviso||'Cadastro Localizado.\nDigite sua senha de 6 caracteres p/ abrir sua ficha.\n\nLembrando que esta senha é a mesma do ST-Vinculum',[
+  mostrarMsg('Senha',aviso||'Cadastro Localizado.\nDigite sua senha de 6 caracteres p/ abrir sua ficha.\nLembrando que esta senha é a mesma do ST-Vinculum',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
     {texto:'Entrar',classe:'btnModalOk',acao:async()=>{
       const senha=campoSenha.value.trim().toUpperCase();
@@ -721,7 +721,7 @@ async function buscarCadastro(mostrar){
     parar();
     if(mostrar)await new Promise(r=>setTimeout(r,350));
     if(retorno.pedeSenha)pedirSenha();
-    else if(mostrar)mostrarMsg('Pesquisar','Não achei cadastro com essa matrícula/CPF. Pode preencher a ficha normalmente.',null,'erro');
+    else if(mostrar)mostrarMsg('Pesquisar','Não foi localizado cadastro com a matrícula/CPF\n\nPor gentileza, preencher a ficha normalmente',null,'erro');
   }catch(erro){
     parar();
     if(mostrar)mostrarMsg('Pesquisar','Não consegui pesquisar. Confira a internet e tente de novo.');
