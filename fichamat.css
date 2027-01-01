@@ -341,3 +341,14 @@ border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
 .listaSeta{position:absolute;right:2px;top:50%;transform:translateY(-50%);
 width:26px;height:26px;border:none;background:none;cursor:pointer;
 font-size:14px;font-weight:900;color:#1555d6;line-height:1;padding:0}
+
+
+/* ===== FOTO DENTRO DE DADOS PESSOAIS ===== */
+.corpo:has(#nome){padding-right:96px}
+.fotoDados{position:absolute;right:12px;top:46px;z-index:3;
+width:76px;height:95px;border-color:#8fb0d8;color:#5b6b7f;
+background:rgba(255,255,255,.35)}
+@media(min-width:700px){
+  .corpo:has(#nome){padding-right:136px}
+  .fotoDados{right:16px;top:50px;width:108px;height:135px}
+}
