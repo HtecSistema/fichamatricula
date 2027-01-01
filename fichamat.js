@@ -768,10 +768,19 @@ campos.forEach((inp,i)=>{
 
 progresso();
 
+
 function mostrarBoasVindas(){
   if(localStorage.getItem('naoMostrarBoasVindas'))return;
-  mostrarMsg('Informação','Pra você saber se já tem cadastro e precisa completar os dados, informe o seu CPF e clique em Pesquisar.',[
-    {texto:'Entendi',classe:'btnModalOk'}
+  mostrarMsg('Informação',
+    'Pra você saber se já tem cadastro:\n\n' +
+    '1. Clica em Dados Pessoais\n' +
+    '2. Vai em CPF e digite o seu número\n' +
+    '3. Clique em Pesquisar e aguarde a busca dos dados\n' +
+    '4. Existindo dados, vai abrir uma janela pedindo a senha de acesso. Essa senha é a mesma do ST-Vinculum\n' +
+    'Ela será usada em muitos outros formulários do sistema ADMIP360\n' +
+    '5. Dados gerados, reveja o seu cadastro e altere onde for preciso ou complete os dados',
+  [
+    {texto:'Entendi',classe:'btnModalOk',acao:()=>irParaCampo('cpf')}
   ]);
   const caixa=modal.querySelector('.modalCaixa');
   const opcao=document.createElement('div');
