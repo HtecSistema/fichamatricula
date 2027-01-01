@@ -64,7 +64,6 @@ modal.addEventListener('click',e=>{
     el.replaceWith(div);
     el=div;
   }
-  el.className='valor';
   el.removeAttribute('style');
   el.textContent=titulo(dados[id])||'—';
 });
@@ -128,9 +127,22 @@ function montarLista(inp,opcoes,aoEscolher){
     menu=document.createElement('div');
     menu.className='listaMenu';
     wrap.appendChild(menu);
-    inp.addEventListener('focus',()=>{inp.select();desenhar(true);menu.classList.add('aberta')});
-    inp.addEventListener('click',()=>{desenhar(true);menu.classList.add('aberta')});
-    inp.addEventListener('input',()=>{desenhar();menu.classList.add('aberta')});
+    const seta=document.createElement('button');
+    seta.type='button';
+    seta.className='listaSeta';
+    seta.textContent='▾';
+    seta.tabIndex=-1;
+    wrap.appendChild(seta);
+    seta.onmousedown=e=>{
+      e.preventDefault();
+      if(menu.classList.contains('aberta'))menu.classList.remove('aberta');
+      else{desenhar(true);menu.classList.add('aberta');inp.focus();}
+    };
+    inp.addEventListener('focus',()=>{inp.select()});
+    inp.addEventListener('input',()=>{
+      if(!inp.value.trim()){menu.classList.remove('aberta');return;}
+      desenhar();menu.classList.add('aberta');
+    });
     inp.addEventListener('blur',()=>setTimeout(()=>{
       menu.classList.remove('aberta');
       const atual=listas.get(inp);
