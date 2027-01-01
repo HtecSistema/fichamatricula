@@ -293,20 +293,21 @@ border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
   .corpo .f:has(#grauTeologico){flex:0 0 calc(50% - 4px)}
   .corpo .f:has(#especializacao){flex:0 0 calc(50% - 4px)}
 
-  /* Função eclesiástica */
-  .corpo .f:has(#congregacao){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#funcaoCongregacao){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#funcaoIntegracao){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#funcaoEclesiastica){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#batAguas){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#batEspiritoSanto){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#departamento){flex:0 0 calc(55% - 4px)}
-  .corpo .f:has(#funcaoDepartamento){flex:0 0 calc(45% - 4px)}
-  .corpo .f:has(#dizimista){flex:0 0 calc(34% - 6px)}
-  .corpo .f:has(#ofertaMissoes){flex:0 0 calc(33% - 6px)}
-  .corpo .f:has(#ofertanteMilho){flex:0 0 calc(33% - 6px)}
 
-  /* Quebra não atrapalha */
+  /* Função eclesiástica */
+  .corpo .f:has(#congregacao){order:1;flex:0 0 100%}
+  .corpo .f:has(#funcaoCongregacao){order:2;flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#funcaoIntegracao){order:3;flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#funcaoEclesiastica){order:4;flex:0 0 calc(50% - 6px)}
+  .corpo .f:has(#batAguas){order:5;flex:0 0 calc(25% - 6px)}
+  .corpo .f:has(#batEspiritoSanto){order:6;flex:0 0 calc(25% - 6px)}
+  .corpo .f:has(#departamento){order:7;flex:0 0 calc(55% - 4px)}
+  .corpo .f:has(#funcaoDepartamento){order:8;flex:0 0 calc(45% - 4px)}
+  .corpo .f:has(#dizimista){order:9;flex:0 0 calc(34% - 6px)}
+  .corpo .f:has(#ofertaMissoes){order:10;flex:0 0 calc(33% - 6px)}
+  .corpo .f:has(#ofertanteMilho){order:11;flex:0 0 calc(33% - 6px)}
+
+   /* Quebra não atrapalha */
   .corpo:has(#recebido) .quebra{display:none}
   .corpo:has(#congregacao) .quebra{display:none}
 }
