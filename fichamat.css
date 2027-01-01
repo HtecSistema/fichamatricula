@@ -46,7 +46,7 @@ details h3:first-of-type{border-top:none;padding-top:0;margin-top:2px}
 .f:has(#cidadeCong,#cpf,#rg,#orgaoExpedidor,
 #tituloEleitor,#cep,#foneTrabalho,#whatsapp){flex:1 1 130px}
 .f:has(#naturalidade){flex:1 1 140px}
-.f:has(#obsMatriculas,#denomPertencia,#bairroCong,
+.f:has(#Obs,#denomPertencia,#bairroCong,
 #profissao,#bairro,#complemento,#cidade,#situacaoResidencial,
 #cidadeConversao,#cidadeAuxiliar,#cidadeDiaconato,
 #cidadePresbitero,#cidadeMissionario,#cidadeEvangelista,#cidadePastor){flex:1 1 150px}
@@ -196,7 +196,7 @@ color:#0f2a4a;font:inherit;font-size:16px;font-weight:900;cursor:pointer;line-he
   .f:has(#cep,#foneTrabalho){flex:1 1 170px}
   .f:has(#naturalidade){flex:1 1 190px}
   .f:has(#especializacao){flex:1 1 190px}
-  .f:has(#obsMatriculas,#denomPertencia,#profissao,
+  .f:has(#Obs,#denomPertencia,#profissao,
   #cidadeAuxiliar,#cidadeDiaconato,#cidadePresbitero,
   #cidadeMissionario,#cidadeEvangelista,#cidadePastor){flex:1 1 220px}
   .f:has(#escolaridade){flex:1 1 230px}
@@ -272,7 +272,7 @@ details:focus-within{z-index:70}
 .top h1{margin:1px 0;font-size:clamp(15px,4.2vw,18px)}
 .top p{font-size:10px}
 
-/* ===== BOTOES POR CIMA DA CAIXA, LISTA POR CIMA DOS BOTOES ===== */a
+/* ===== BOTOES POR CIMA DA CAIXA, LISTA POR CIMA DOS BOTOES ===== */
 details:focus-within{z-index:auto}
 .listaMenu{z-index:70}
 .rodape{z-index:60}
@@ -310,7 +310,6 @@ details:focus-within{z-index:auto}
 .listaWrap{position:relative}
 .listaMenu{z-index:9999}
 
-
 /* ===== CELULAR: CAMPOS NESSA ORDEM ===== */
 @media(max-width:699px){
   /* Dia Conversão | Cidade | Matrícula Local */
@@ -322,19 +321,22 @@ details:focus-within{z-index:auto}
   .corpo .f:has(#matComadebg){flex:0 0 calc(36% - 6px)}
   .corpo .f:has(#matCgab){flex:0 0 calc(32% - 6px)}
   .corpo .f:has(#dataFicha){flex:0 0 calc(32% - 6px)}
+}
 
-  /* Recebido | Meio de Recebimento | Data do Recebimento */
-  .corpo .f:has(#recebido){flex:0 0 calc(24% - 6px)}
-  .corpo .f:has(#meioRecebimento){flex:0 0 calc(40% - 6px)}
-  .corpo .f:has(#dataRecebimento){flex:0 0 calc(36% - 6px)}
+/* ===== CELULAR: OBREIROS RECEBIDOS NESSA ORDEM ===== */
+@media(max-width:699px){
+  /* Recebido | Meio de Recebimento | Data Recebimento */
+  .corpo .f:has(#recebido){order:1;flex:0 0 calc(24% - 6px)}
+  .corpo .f:has(#meioRecebimento){order:2;flex:0 0 calc(40% - 6px)}
+  .corpo .f:has(#dataRecebimento){order:3;flex:0 0 calc(36% - 6px)}
 
-  /* Denominação Que Pertencia | Leitor Biblia */
-  .corpo .f:has(#denomPertencia){flex:0 0 calc(68% - 4px)}
-  .corpo .f:has(#lerBiblia){flex:0 0 calc(32% - 4px)}
+  /* Denominação Que Pertencia | Qtd Leu Biblia */
+  .corpo .f:has(#denomPertencia){order:4;flex:0 0 calc(68% - 4px)}
+  .corpo .f:has(#lerBiblia){order:5;flex:0 0 calc(32% - 4px)}
 
   /* Função em Exercício | Observações Diversas */
-  .corpo .f:has(#funcaoExercicio){flex:0 0 calc(50% - 4px)}
-  .corpo .f:has(#obsMatriculas){flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#funcaoExercicio){order:6;flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#Obs){order:7;flex:0 0 calc(50% - 4px)}
 }
 
 /* ===== CELULAR: DADOS PESSOAIS NESSA ORDEM ===== */
@@ -371,7 +373,7 @@ details:focus-within{z-index:auto}
 
   /* Local de Trabalho | Fone do Trabalho */
   .corpo .f:has(#localTrabalho){flex:0 0 calc(64% - 4px)}
-  .corpo .f:has(#foneTrabalho){flex:0 0 calc(36% - 4px)}
+  .corpo .f:has(#foneTrabalho){flex:0 0 calc(36% - 6px)}
 
   /* Nome do Pai | Nome da Mãe | E-mail */
   .corpo .f:has(#nomePai){flex:0 0 calc(34% - 6px)}
@@ -405,7 +407,7 @@ details:focus-within{z-index:auto}
   /* Função Conselho | Membro | Bat Esp Santo */
   .corpo .f:has(#funcaoCongregacao){flex:0 0 calc(50% - 4px)}
   .corpo .f:has(#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
-  .corpo .f:has(#membro){flex:0 0 calc(24% - 6px)}
+  .corpo .f:has(#batAguas){flex:0 0 calc(24% - 6px)}
   .corpo .f:has(#batEspiritoSanto){flex:0 0 calc(24% - 6px)}
 
   /* Departamento | Função Departamento */
@@ -416,4 +418,10 @@ details:focus-within{z-index:auto}
   .corpo .f:has(#dizimista){flex:0 0 calc(34% - 6px)}
   .corpo .f:has(#ofertaMissoes){flex:0 0 calc(33% - 6px)}
   .corpo .f:has(#ofertanteMilho){flex:0 0 calc(33% - 6px)}
+}
+
+/* ===== CELULAR: QUEBRA NAO ATRAPALHA ===== */
+@media(max-width:699px){
+  .corpo:has(#recebido) .quebra{display:none}
+  .corpo:has(#congregacao) .quebra{display:none}
 }
