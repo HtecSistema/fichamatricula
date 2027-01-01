@@ -378,3 +378,42 @@ details:focus-within{z-index:auto}
   .corpo .f:has(#nomeMae){flex:0 0 calc(34% - 6px)}
   .corpo .f:has(#email){flex:0 0 calc(32% - 6px)}
 }
+
+/* ===== CELULAR: FORMACAO NESSA ORDEM ===== */
+@media(max-width:699px){
+  /* Grau de Escolaridade | Curso Teológico */
+  .corpo .f:has(#escolaridade){flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#cursoTeologico){flex:0 0 calc(50% - 4px)}
+
+  /* Grau do Curso | Formação / Especialização */
+  .corpo .f:has(#grauTeologico){flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#especializacao){flex:0 0 calc(50% - 4px)}
+}
+
+/* ===== CELULAR: FUNCAO ECLESIASTICA NESSA ORDEM ===== */
+@media(max-width:699px){
+  /* Congregação | Setor bem menor */
+  .corpo .f:has(#congregacao){flex:0 0 calc(78% - 4px)}
+  .corpo .f:has(#setor){flex:0 0 calc(22% - 4px)}
+
+  /* Endereço | Bairro | Cidade */
+  .corpo .f:has(#endCong){flex:0 0 calc(46% - 6px)}
+  .corpo .f:has(#bairroCong){flex:0 0 calc(27% - 6px)}
+  .corpo .f:has(#cidadeCong){flex:0 0 calc(27% - 6px)}
+
+  /* Função Congregação | Função Eclesiastica */
+  /* Função Conselho | Membro | Bat Esp Santo */
+  .corpo .f:has(#funcaoCongregacao){flex:0 0 calc(50% - 4px)}
+  .corpo .f:has(#funcaoIntegracao,#funcaoEclesiastica){flex:1 1 0}
+  .corpo .f:has(#membro){flex:0 0 calc(24% - 6px)}
+  .corpo .f:has(#batEspiritoSanto){flex:0 0 calc(24% - 6px)}
+
+  /* Departamento | Função Departamento */
+  .corpo .f:has(#departamento){flex:0 0 calc(55% - 4px)}
+  .corpo .f:has(#funcaoDepartamento){flex:0 0 calc(45% - 4px)}
+
+  /* Dizimista | Of Missões | Of Milho */
+  .corpo .f:has(#dizimista){flex:0 0 calc(34% - 6px)}
+  .corpo .f:has(#ofertaMissoes){flex:0 0 calc(33% - 6px)}
+  .corpo .f:has(#ofertanteMilho){flex:0 0 calc(33% - 6px)}
+}
