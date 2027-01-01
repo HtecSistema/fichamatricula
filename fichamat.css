@@ -22,7 +22,7 @@ cursor:pointer;overflow:hidden;background:rgba(255,255,255,.10)}
 .foto img{width:100%;height:100%;object-fit:cover}
 .corpo:has(#nome){padding-right:96px}
 .fotoDados{position:absolute;right:12px;top:46px;z-index:3;
-width:76px;height:172px;border-color:#8fb0d8;color:#5b6b7f;
+width:76px;height:86px;border-color:#8fb0d8;color:#5b6b7f;
 background:rgba(255,255,255,.35)}
 
 
@@ -266,26 +266,26 @@ border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
   .corpo .f:has(#nome){order:1;flex:0 0 100%}
   .corpo .f:has(#dataNascimento){order:2;flex:0 0 calc(42% - 4px)}
   .corpo .f:has(#sexo){order:3;flex:0 0 calc(58% - 4px)}
-  .corpo .f:has(#naturalidade){order:4;flex:0 0 calc(72% - 4px)}
-  .corpo .f:has(#uf){order:5;flex:0 0 calc(28% - 4px)}
-  .corpo .f:has(#cpf){order:6;flex:0 0 calc(36% - 6px)}
-  .corpo .f:has(#rg){order:7;flex:0 0 calc(36% - 6px)}
-  .corpo .f:has(#orgaoExpedidor){order:8;flex:0 0 calc(28% - 6px)}
-  .corpo .f:has(#tituloEleitor){order:1;flex:0 0 calc(32% - 6px)}
-  .corpo .f:has(#whatsapp){order:2;flex:0 0 calc(36% - 6px)}
-  .corpo .f:has(#estadoCivil){order:3;flex:0 0 calc(32% - 6px)}
-  .corpo .f:has(#nomeConjuge){order:4;flex:0 0 calc(46% - 6px)}
-  .corpo .f:has(#dataCasamento){order:5;flex:0 0 calc(30% - 6px)}
-  .corpo .f:has(#conjugeCrente){order:6;flex:0 0 calc(24% - 6px)}
-  .corpo .f:has(#filhos){order:7;flex:0 0 calc(20% - 6px)}
-  .corpo .f:has(#qtdFilhos){order:8;flex:0 0 calc(18% - 6px)}
-  .corpo .f:has(#parentesCrentes){order:9;flex:0 0 calc(26% - 6px)}
-  .corpo .f:has(#profissao){order:10;flex:0 0 calc(36% - 6px)}
-  .corpo .f:has(#localTrabalho){order:11;flex:0 0 calc(64% - 4px)}
-  .corpo .f:has(#foneTrabalho){order:12;flex:0 0 calc(36% - 4px)}
-  .corpo .f:has(#nomePai){order:13;flex:0 0 calc(34% - 6px)}
-  .corpo .f:has(#nomeMae){order:14;flex:0 0 calc(34% - 6px)}
-  .corpo .f:has(#email){order:15;flex:0 0 calc(32% - 6px)}
+  .corpo .f:has(#naturalidade){order:1;flex:0 0 calc(72% - 4px)}
+  .corpo .f:has(#uf){order:2;flex:0 0 calc(28% - 4px)}
+  .corpo .f:has(#cpf){order:3;flex:0 0 calc(36% - 6px)}
+  .corpo .f:has(#rg){order:4;flex:0 0 calc(36% - 6px)}
+  .corpo .f:has(#orgaoExpedidor){order:5;flex:0 0 calc(28% - 6px)}
+  .corpo .f:has(#tituloEleitor){order:6;flex:0 0 calc(32% - 6px)}
+  .corpo .f:has(#whatsapp){order:7;flex:0 0 calc(36% - 6px)}
+  .corpo .f:has(#estadoCivil){order:8;flex:0 0 calc(32% - 6px)}
+  .corpo .f:has(#nomeConjuge){order:9;flex:0 0 calc(46% - 6px)}
+  .corpo .f:has(#dataCasamento){order:10;flex:0 0 calc(30% - 6px)}
+  .corpo .f:has(#conjugeCrente){order:11;flex:0 0 calc(24% - 6px)}
+  .corpo .f:has(#filhos){order:12;flex:0 0 calc(20% - 6px)}
+  .corpo .f:has(#qtdFilhos){order:13;flex:0 0 calc(18% - 6px)}
+  .corpo .f:has(#parentesCrentes){order:14;flex:0 0 calc(26% - 6px)}
+  .corpo .f:has(#profissao){order:15;flex:0 0 calc(36% - 6px)}
+  .corpo .f:has(#localTrabalho){order:16;flex:0 0 calc(64% - 4px)}
+  .corpo .f:has(#foneTrabalho){order:17;flex:0 0 calc(36% - 4px)}
+  .corpo .f:has(#nomePai){order:18;flex:0 0 calc(34% - 6px)}
+  .corpo .f:has(#nomeMae){order:19;flex:0 0 calc(34% - 6px)}
+  .corpo .f:has(#email){order:20;flex:0 0 calc(32% - 6px)}
 
   /* Formação */
   .corpo .f:has(#escolaridade){flex:0 0 calc(50% - 4px)}
