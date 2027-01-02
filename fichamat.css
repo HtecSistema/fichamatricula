@@ -336,3 +336,20 @@ border:1px solid #b9cadd;box-shadow:0 5px 0 #a9bfd8}
   #denomPresbitero,#denomEvangelista,#denomPastor){flex:0 0 calc(40% - 7px)}
   .corpo .f:has(#dataAuxiliar,#dataDiaconato,#dataMissionario,
   #dataPresbitero,#dataEvangelista,#dataPastor){flex:0 0 calc(20% - 7px)}
+
+
+/* ===== TABELA DE DADOS DO ADM ===== */
+.tabelaAdmFundo{position:fixed;inset:0;background:rgba(6,25,55,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}
+.tabelaAdmCaixa{background:#fff;border-radius:16px;width:100%;max-width:780px;height:68vh;display:flex;flex-direction:column;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.tabelaAdmCaixa h3{margin:0 0 4px;color:#0a3a8a;font-size:20px}
+.tabelaAdmCaixa .sub{margin:0 0 12px;font-size:13px;font-weight:700;color:#405a7a}
+.tabelaAdmBuscas{display:grid;grid-template-columns:1fr 140px 1fr;gap:8px;margin-bottom:10px}
+.tabelaAdmBuscas input{height:44px;border:2px solid #c7d8ec;border-radius:10px;padding:0 10px;font-size:15px;font-weight:700;text-transform:uppercase;width:100%;box-sizing:border-box}
+.tabelaAdmRolagem{overflow:auto;border:1px solid #d7e3f2;border-radius:10px}
+.tabelaAdmCaixa table{width:100%;border-collapse:collapse;font-size:11px}
+.tabelaAdmCaixa th{position:sticky;top:0;background:#0a3a8a;color:#fff;text-align:left;padding:5px 6px;white-space:nowrap}
+.tabelaAdmCaixa td{padding:3px 6px;border-top:1px solid #e4edf7;white-space:nowrap}
+.tabelaAdmCaixa tbody tr{cursor:pointer}
+.tabelaAdmCaixa tbody tr:hover{background:#eaf2fd}
+.tabelaAdmFechar{margin-top:12px;height:46px;border:0;border-radius:10px;background:#0a3a8a;color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+@media(max-width:640px){.tabelaAdmBuscas{grid-template-columns:1fr}}
