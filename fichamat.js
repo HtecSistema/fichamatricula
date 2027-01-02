@@ -446,6 +446,9 @@ const obrigatorios=[
   ['ofertanteMilho','Ofertante milho']
 ];
 let liberadoAdm=false;
+let senhaAdmSalva='';
+let registrosAdm=null;
+let buscaAdm={nome:'',mat:'',cong:''};
 
 function faltandoObrigatorios(){
   const casado=$('estadoCivil').value.trim().toUpperCase().startsWith('CASAD');
@@ -455,27 +458,36 @@ function faltandoObrigatorios(){
   });
 }
 
+function liberarAdm(nome){
+  liberadoAdm=true;
+  $('btnAdm').textContent='🔓 Liberado';
+  $('btnAdm').classList.add('liberado');
+  mostrarMsg('Acesso Adm','Liberado por '+nome+'.\nAgora pode salvar sem preencher os obrigatórios.');
+}
+
 function pedirSenhaAdm(){
   const campo=document.createElement('input');
   campo.className='campoSenha';
   campo.type='password';
-  campo.autocomplete='off';
+  campo.autocomplete='one-time-code';
   campo.placeholder='Senha do adm';
   campo.style.cssText='margin-top:12px;text-align:center;font-size:18px;height:48px';
-  mostrarMsg('Acesso Adm','Digite a senha do adm para liberar salvar sem os campos obrigatórios.',[
+  mostrarMsg('Acesso Adm','Digite a senha do adm.',[
     {texto:'Cancelar',classe:'btnModalCancelar'},
-    {texto:'Liberar',classe:'btnModalOk',acao:async()=>{
+    {texto:'Entrar',classe:'btnModalOk',acao:async()=>{
+      const senhaAdm=campo.value.trim();
       const parar=mostrarCarregando('Conferindo a senha do adm...');
       try{
-        const resp=await fetch(API_ADM+'?acao=validarSenhaAdm&senha='+encodeURIComponent(campo.value.trim()));
+        const resp=await fetch(API_ADM+'?acao=validarSenhaAdm&senha='+encodeURIComponent(senhaAdm));
         const retorno=await resp.json();
         parar();
         await new Promise(r=>setTimeout(r,350));
         if(retorno.ok){
-          liberadoAdm=true;
-          $('btnAdm').textContent='🔓 Liberado';
-          $('btnAdm').classList.add('liberado');
-          mostrarMsg('Acesso Adm','Liberado por '+retorno.nome+'.\nAgora pode salvar sem preencher os obrigatórios.');
+          senhaAdmSalva=senhaAdm;
+          mostrarMsg('Acesso Adm','O que você quer fazer?',[
+            {texto:'Liberação pra preenchimento',classe:'btnModalOk',acao:()=>liberarAdm(retorno.nome)},
+            {texto:'Visualizar tabela',classe:'btnModalOk',acao:()=>abrirTabelaAdm(senhaAdm,retorno.nome)}
+          ]);
         }else{
           mostrarMsg('Acesso Adm','Senha do adm incorreta.',[
             {texto:'Cancelar',classe:'btnModalCancelar'},
@@ -492,12 +504,118 @@ function pedirSenhaAdm(){
   campo.focus();
 }
 
+/* ===== TABELA DE DADOS DO ADM ===== */
+async function abrirTabelaAdm(senhaAdm,nomeAdm){
+  liberadoAdm=true;
+  $('btnAdm').textContent='🔓 Liberado';
+  $('btnAdm').classList.add('liberado');
+  senhaAdmSalva=senhaAdm;
+  let registros=registrosAdm;
+  if(!registros){
+    const parar=mostrarCarregando('Carregando a tabela de dados...');
+    try{
+      const resp=await fetch(API_SALVAR,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({acao:'listarAdm',senhaAdm:senhaAdm})
+      });
+      const retorno=await resp.json();
+      parar();
+      await new Promise(r=>setTimeout(r,350));
+      if(!retorno.ok){
+        mostrarMsg('Tabela de dados',retorno.mensagem||'Não consegui carregar.',null,'erro');
+        return;
+      }
+      registros=retorno.registros||[];
+      registrosAdm=registros;
+    }catch(e){
+      parar();
+      mostrarMsg('Tabela de dados','Não consegui carregar. Confira a internet e tente de novo.',null,'erro');
+      return;
+    }
+  }
+
+
+
+  const fundo=document.createElement('div');
+  fundo.className='tabelaAdmFundo';
+  fundo.innerHTML=`
+    <div class="tabelaAdmCaixa">
+      <h3>Tabela de dados</h3>
+      <p class="sub"></p>
+      <div class="tabelaAdmBuscas">
+        <input class="buscaNome" placeholder="Pesquisar nome">
+        <input class="buscaMat" placeholder="Matrícula" inputmode="numeric">
+        <input class="buscaCong" placeholder="Pesquisar congregação">
+      </div>
+      <div class="tabelaAdmRolagem">
+        <table>
+          <thead><tr>
+            <th>Matrícula</th><th>Nome</th><th>Congregação</th>
+            <th>CPF</th><th>WhatsApp</th><th>Função na congregação</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button type="button" class="tabelaAdmFechar">Fechar</button>
+    </div>`;
+  document.body.appendChild(fundo);
+
+  const corpo=fundo.querySelector('tbody');
+  const sub=fundo.querySelector('.sub');
+  const escapar=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  fundo.querySelector('.buscaNome').value=buscaAdm.nome;
+  fundo.querySelector('.buscaMat').value=buscaAdm.mat;
+  fundo.querySelector('.buscaCong').value=buscaAdm.cong;
+
+  function desenhar(){
+    buscaAdm.nome=fundo.querySelector('.buscaNome').value;
+    buscaAdm.mat=fundo.querySelector('.buscaMat').value;
+    buscaAdm.cong=fundo.querySelector('.buscaCong').value;
+    const nome=semAcento(buscaAdm.nome);
+    const mat=buscaAdm.mat.replace(/\D/g,'');
+    const cong=semAcento(buscaAdm.cong);
+    const achados=registros.filter(r=>
+      (!nome||semAcento(r.nome).includes(nome))&&
+      (!mat||String(r.matriculaLocal||'').includes(mat))&&
+      (!cong||semAcento(r.congregacao).includes(cong))
+    );
+    sub.textContent=achados.length+' de '+registros.length+' cadastros • toque numa linha pra abrir a ficha';
+    corpo.innerHTML=achados.length?achados.map(r=>`
+      <tr data-i="${registros.indexOf(r)}">
+        <td>${escapar(r.matriculaLocal)}</td>
+        <td>${escapar(r.nome)}</td>
+        <td>${escapar(r.congregacao)}</td>
+        <td>${escapar(r.cpf)}</td>
+        <td>${escapar(r.whatsapp)}</td>
+        <td>${escapar(r.funcaoCongregacao)}</td>
+      </tr>`).join('')
+      :'<tr><td colspan="6">Nada encontrado</td></tr>';
+    corpo.querySelectorAll('tr[data-i]').forEach(tr=>{
+      tr.onclick=()=>{
+        fundo.remove();
+        carregarFicha(registros[+tr.dataset.i]);
+      };
+    });
+  }
+  fundo.querySelectorAll('.tabelaAdmBuscas input').forEach(inp=>inp.addEventListener('input',desenhar));
+  fundo.querySelector('.tabelaAdmFechar').onclick=()=>fundo.remove();
+  fundo.addEventListener('click',e=>{if(e.target===fundo)fundo.remove();});
+  desenhar();
+  fundo.querySelector('.buscaNome').focus();
+}
+
 $('btnAdm').onclick=()=>{
   if(!liberadoAdm){pedirSenhaAdm();return;}
-  mostrarMsg('Acesso Adm','O acesso adm está liberado. Quer trancar de novo?',[
+  mostrarMsg('Acesso Adm','O acesso adm está liberado. O que você quer fazer?',[
+    {texto:'Visualizar tabela',classe:'btnModalOk',acao:()=>abrirTabelaAdm(senhaAdmSalva)},
     {texto:'Continuar liberado',classe:'btnModalCancelar'},
     {texto:'Trancar',classe:'btnModalPerigo',acao:()=>{
       liberadoAdm=false;
+      senhaAdmSalva='';
+      registrosAdm=null;
+      buscaAdm={nome:'',mat:'',cong:''};
       $('btnAdm').textContent='🔒 Adm';
       $('btnAdm').classList.remove('liberado');
     }}
