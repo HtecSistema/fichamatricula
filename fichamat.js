@@ -80,14 +80,14 @@ function mascaraData(v){
 campos.forEach(inp=>{
   if(dados[inp.id])inp.value=dados[inp.id];
   if(inp.classList.contains('lista')||inp.id==='congregacao')
-    inp.value=inp.value.toUpperCase();
+  inp.value=inp.id==='email'?inp.value.toLowerCase():inp.value.toUpperCase();
   if(inp.classList.contains('data')){
     inp.inputMode='numeric'; inp.placeholder='dd/mm/aaaa'; inp.maxLength=10;
   }
   inp.addEventListener('input',()=>{
     if(inp.classList.contains('data'))inp.value=mascaraData(inp.value);
     if(inp.classList.contains('lista')||inp.id==='congregacao')
-      inp.value=inp.value.toUpperCase();
+  inp.value=inp.id==='email'?inp.value.toLowerCase():inp.value.toUpperCase();
     dados[inp.id]=inp.value;
     salvar();
   });
@@ -95,12 +95,12 @@ campos.forEach(inp=>{
 
 /* ===== TODO CAMPO EM MAIUSCULO ===== */
 campos.forEach(inp=>{
-  inp.value=inp.value.toUpperCase();
+  inp.value=inp.id==='email'?inp.value.toLowerCase():inp.value.toUpperCase();
   dados[inp.id]=inp.value;
 
   const deixarMaiusculo=()=>{
     const pos=inp.selectionStart;
-    inp.value=inp.value.toUpperCase();
+  inp.value=inp.id==='email'?inp.value.toLowerCase():inp.value.toUpperCase();
     dados[inp.id]=inp.value;
     try{inp.setSelectionRange(pos,pos);}catch(e){}
   };
@@ -585,7 +585,16 @@ $('btnSalvar').onclick=async()=>{
     }
     if(retorno.foto){dados.foto=retorno.foto;mostrarFoto();salvar();}
     if(retorno.senha){dados.senha=retorno.senha;salvar();}
-    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300),null,retorno.ok?undefined:'erro');
+    mostrarMsg(retorno.ok?'Ficha salva':'Não salvou',retorno.mensagem||texto.slice(0,300),
+      retorno.ok?[{texto:'OK',classe:'btnModalOk',acao:()=>{
+        localStorage.setItem('secoesAbertas',JSON.stringify(
+          [...document.querySelectorAll('details')].map(d=>d.open)
+        ));
+        localStorage.removeItem('fichaObreiro');
+        localStorage.setItem('naoMostrarBoasVindas','1');   // <-- essa aqui
+        location.reload();
+      }}]:null,
+      retorno.ok?undefined:'erro');
   }catch(erro){
     parar();
     mostrarMsg('Não salvou','Erro no envio: '+erro.message+'\n\nO rascunho continua salvo neste aparelho.');
@@ -703,7 +712,8 @@ function carregarFicha(registro){
   Object.assign(dados,registro);
   dados.matriculaLocal=normalizarMat(dados.matriculaLocal);
   campos.forEach(inp=>{
-    inp.value=String(dados[inp.id]||'').toUpperCase();
+    const v=String(dados[inp.id]||'');
+    inp.value=inp.id==='email'?v.toLowerCase():v.toUpperCase();
     dados[inp.id]=inp.value;
   });
   formatarCpf();
@@ -717,7 +727,7 @@ function carregarFicha(registro){
   mostrarFoto();
   salvar();
   travarMatCpf();
-  mostrarMsg('Cadastro encontrado','A ficha foi carregada.\n\nAltere o que precisar e aperte Salvar ficha, que ela atualiza sem duplicar.');
+  mostrarMsg('Cadastro encontrado','Sua ficha foi carregada.\n\nAltere o que precisar e clique em Salvar pra atualizar.');
 }
 
 async function buscarCadastro(mostrar){
