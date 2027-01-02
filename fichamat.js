@@ -1,6 +1,7 @@
 const API_IGREJAS='https://script.google.com/macros/s/AKfycbycTnPctym3hLXZmsG-M-pgl_ZXNxqmY70GBXlSB9AytjVMVJP4jRZH6jYUx8OcnYiBuQ/exec';
 const API_SALVAR='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
 const API_ADM='https://script.google.com/macros/s/AKfycbweQ8EySEhqCUupCj9E7ofKFFzlwecjdeQUbw-avorTsLVmXaqcTvBdN-VJiNOhbyOw/exec';
+const API_VINCULUM='https://script.google.com/macros/s/AKfycbxLXw-nu5oXXtjE8HKik_W_bbT9CGjTNJWw-dUm4wWYv-hjcz1dOhMHLxoUTRHGJA3D0A/exec';
 
 const $=id=>document.getElementById(id);
 const dados=JSON.parse(localStorage.getItem('fichaObreiro')||'{}');
@@ -158,7 +159,7 @@ function montarLista(inp,opcoes,aoEscolher){
         dados[inp.id]='';
         salvar();
         mostrarMsg('Dado desconhecido','O que você digitou em '+rotulo+' é inválido.\n\nEsse campo só aceita o que está na lista. Toque no campo e escolha uma das opções.',[
-          {texto:'Entendi',classe:'btnModalOk',acao:()=>inp.focus()}
+          {texto:'Entendi',classe:'btnModalOk',acao:()=>irParaCampo(inp.id)}
         ],'erro');
       }
     },150));
@@ -650,7 +651,7 @@ $('btnSalvar').onclick=async()=>{
     if(!existe){
       const rotulo=campo.closest('.f').querySelector('label').textContent;
       mostrarMsg('Valor inválido','O que você digitou em '+rotulo+' é inválido.\n\nEsse campo só aceita o que está na lista. Toque no campo e escolha uma das opções.',[
-        {texto:'Entendi',classe:'btnModalOk',acao:()=>campo.focus()}
+        {texto:'Entendi',classe:'btnModalOk',acao:()=>irParaCampo(campo.id)}
       ],'erro');
       return;
     }
@@ -861,13 +862,69 @@ async function buscarCadastro(mostrar){
     parar();
     if(mostrar)await new Promise(r=>setTimeout(r,350));
     if(retorno.pedeSenha)pedirSenha();
-    else if(mostrar)mostrarMsg('Pesquisar','Não foi localizado cadastro com a matrícula/CPF\n\nPor gentileza, preencher a ficha normalmente',null,'erro');
-  }catch(erro){
+    else if(mostrar)perguntarVinculum();
+    }catch(erro){
     parar();
     if(mostrar)mostrarMsg('Pesquisar','Não consegui pesquisar. Confira a internet e tente de novo.');
   }finally{
     buscando=false;
   }
+}
+
+function perguntarVinculum(){
+  mostrarMsg('Pesquisar','Não foi localizado cadastro com a matrícula/CPF.\n\nVocê tem cadastro no Vinculum?',[
+    {texto:'Não tenho',classe:'btnModalCancelar'},
+    {texto:'Tenho',classe:'btnModalOk',acao:pedirCpfVinculum}
+  ],'erro');
+}
+
+function pedirCpfVinculum(){
+  const campo=document.createElement('input');
+  campo.className='campoSenha';
+  campo.inputMode='numeric';
+  campo.maxLength=14;
+  campo.placeholder='000.000.000-00';
+  campo.value=$('cpf').value;
+  campo.style.cssText='margin-top:12px;text-align:center;font-size:18px;height:48px';
+  mostrarMsg('Vinculum','Informe seu CPF e clique em buscar.',[
+    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Buscar',classe:'btnModalOk',acao:async()=>{
+      const cpf=campo.value.replace(/\D/g,'');
+      if(cpf.length!==11||!cpfValido(cpf)){
+        mostrarMsg('Vinculum','Esse CPF não é válido. Confira os números digitados.',[
+          {texto:'Cancelar',classe:'btnModalCancelar'},
+          {texto:'Tentar de novo',classe:'btnModalOk',acao:pedirCpfVinculum}
+        ],'erro');
+        return;
+      }
+      const parar=mostrarCarregando('Buscando no Vinculum...');
+      try{
+        const resp=await fetch(API_VINCULUM+'?action=buscarvinculum&cpf='+cpf);
+        const retorno=await resp.json();
+        parar();
+        await new Promise(r=>setTimeout(r,350));
+        if(retorno.ok){
+          const d=retorno.dados;
+          if(d.sexo.toUpperCase()==='M')d.sexo='MASCULINO';
+          if(d.sexo.toUpperCase()==='F')d.sexo='FEMININO';
+          carregarFicha(d);
+        }else if(retorno.motivo==='provisorio'){
+          mostrarMsg('Vinculum','Seu cadastro no Vinculum está provisório.\n\nProcure o Vinculum para regularizar sua matrícula antes de preencher a ficha.',null,'erro');
+        }else{
+          mostrarMsg('Vinculum','Não foi localizado cadastro no Vinculum com esse CPF.\n\nPor gentileza, preencher a ficha normalmente.',null,'erro');
+        }
+      }catch(e){
+        parar();
+        mostrarMsg('Vinculum','Não consegui buscar. Confira a internet e tente de novo.',null,'erro');
+      }
+    }}
+  ]);
+  modal.querySelector('.modalCaixa').insertBefore(campo,modal.querySelector('.modalBotoes'));
+  campo.addEventListener('input',()=>{
+    let v=campo.value.replace(/\D/g,'').slice(0,11);
+    campo.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  });
+  campo.focus();
 }
 
 function formatarMatricula(){
