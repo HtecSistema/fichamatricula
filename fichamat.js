@@ -35,7 +35,7 @@ function mostrarMsg(tituloMsg,texto,botoes,tipo){
     fechar.onclick=()=>modal.classList.remove('aberta');
     modal.querySelector('.modalCaixa').appendChild(fechar);
   }
-  modal.querySelectorAll('.campoSenha').forEach(el=>el.remove());
+  modal.querySelector('.modalFechar').style.display='';
   const area=modal.querySelector('.modalBotoes');
   area.style.display='';
   area.innerHTML='';
@@ -52,9 +52,6 @@ function mostrarMsg(tituloMsg,texto,botoes,tipo){
   });
   modal.classList.add('aberta');
 }
-modal.addEventListener('click',e=>{
-  if(e.target===modal)modal.classList.remove('aberta');
-});
 
 ['setor','endCong','bairroCong','cidadeCong'].forEach(id=>{
   let el=$(id);
@@ -676,6 +673,21 @@ $('btnSalvar').onclick=async()=>{
       return;
     }
   }
+  if(dados.vindoVinculum!=='SIM'&&!window.avisoVinculumOk){
+    mostrarMsg('Atenção Usuário',
+      'Ao salvar, seu cadastro também será feito no Vinculum, com a mesma matrícula e a mesma senha.\n\n' +
+      'Você precisa fazer o teste do discipulado independente de qualquer circunstância. É uma questão de investimento e apoio ao ministério ADMIP.\n\n' +
+      'Para mais informações, contate o Pr. Eliezer ou os administradores.',
+      [
+        {texto:'Cancelar',classe:'btnModalCancelar'},
+        {texto:'Salvar e criar no Vinculum',classe:'btnModalOk',acao:()=>{
+          window.avisoVinculumOk=true;
+          $('btnSalvar').click();
+        }}
+      ],'erro');
+    modal.querySelector('.modalFechar').style.display='none';
+    return;
+  }
   dados.matriculaLocal=normalizarMat($('matriculaLocal').value);
   $('matriculaLocal').value=dados.matriculaLocal;
   salvar();
@@ -873,9 +885,23 @@ async function buscarCadastro(mostrar){
 
 function perguntarVinculum(){
   mostrarMsg('Pesquisar','Não foi localizado cadastro com o CPF.\n\nVocê tem cadastro no Vinculum?',[
-    {texto:'Não tenho',classe:'btnModalCancelar'},
+    {texto:'Não tenho',classe:'btnModalCancelar',acao:naoTemVinculum},
     {texto:'Tenho',classe:'btnModalOk',acao:pedirCpfVinculum}
   ],'erro');
+}
+
+function naoTemVinculum(){
+  mostrarMsg('Atenção Usuário',
+    'Você precisa fazer o teste do discipulado independente de qualquer circunstância. É uma questão de investimento e apoio ao ministério ADMIP.\n\n' +
+    'Para mais informações, contate o Pr. Eliezer ou os administradores.',
+    [
+      {texto:'Fazer o cadastro aqui',classe:'btnModalCancelar',acao:()=>irParaCampo('diaConversao')},
+      {texto:'Ir para o Vinculum',classe:'btnModalOk',acao:()=>window.open('https://htecsistema.github.io/ST-VINCULUM/','_blank')}
+    ],'erro');
+  modal.querySelectorAll('button,span,div,a').forEach(el=>{
+    const t=el.textContent.trim();
+    if(t==='×'||t==='✕'||t==='X'||t==='x') el.style.display='none';
+  });
 }
 
 function pedirCpfVinculum(){
@@ -907,6 +933,7 @@ function pedirCpfVinculum(){
           const d=retorno.dados;
           if(d.sexo.toUpperCase()==='M')d.sexo='MASCULINO';
           if(d.sexo.toUpperCase()==='F')d.sexo='FEMININO';
+          d.vindoVinculum='SIM';
           carregarFicha(d);
         }else if(retorno.motivo==='provisorio'){
           mostrarMsg('Vinculum','Seu cadastro no Vinculum está provisório.\n\nProcure o Vinculum para regularizar sua matrícula antes de preencher a ficha.',null,'erro');
