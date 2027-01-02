@@ -872,7 +872,7 @@ async function buscarCadastro(mostrar){
 }
 
 function perguntarVinculum(){
-  mostrarMsg('Pesquisar','Não foi localizado cadastro com a matrícula/CPF.\n\nVocê tem cadastro no Vinculum?',[
+  mostrarMsg('Pesquisar','Não foi localizado cadastro com o CPF.\n\nVocê tem cadastro no Vinculum?',[
     {texto:'Não tenho',classe:'btnModalCancelar'},
     {texto:'Tenho',classe:'btnModalOk',acao:pedirCpfVinculum}
   ],'erro');
