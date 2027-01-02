@@ -36,6 +36,7 @@ function mostrarMsg(tituloMsg,texto,botoes,tipo){
     modal.querySelector('.modalCaixa').appendChild(fechar);
   }
   modal.querySelector('.modalFechar').style.display='';
+  modal.querySelectorAll('.campoSenha').forEach(el=>el.remove());
   const area=modal.querySelector('.modalBotoes');
   area.style.display='';
   area.innerHTML='';
@@ -673,6 +674,44 @@ $('btnSalvar').onclick=async()=>{
       return;
     }
   }
+  if(dados.vindoVinculum!=='SIM'){
+    const pararConf=mostrarCarregando('Conferindo no Vinculum...');
+    try{
+      const respConf=await fetch(API_VINCULUM+'?action=buscarvinculum'
+        +'&cpf='+$('cpf').value.replace(/\D/g,'')
+        +'&matricula='+normalizarMat($('matriculaLocal').value));
+      const retornoConf=await respConf.json();
+      pararConf();
+      await new Promise(r=>setTimeout(r,350));
+      if(retornoConf.existe){
+        mostrarMsg('Vinculum',
+          retornoConf.campo==='matricula'
+            ? 'Já tem cadastro no Vinculum com essa matrícula.\n\n'
+              +'Seus dados não foram salvos.\n'
+              +'Procure o administrador (91)98603-2155.'
+            : 'Já tem cadastro no Vinculum com esse CPF.\n\n'
+              +'Seus dados não foram salvos.\n'
+              +'Volte e clique em PESQUISAR novamente, depois escolha a opção Tenho.',
+          retornoConf.campo==='matricula'?null:[
+            {texto:'OK',classe:'btnModalPerigo',acao:()=>{
+              const b=$('btnPesquisar');
+              b.scrollIntoView({behavior:'smooth',block:'center'});
+              const anim=b.animate(
+                [{opacity:1,transform:'scale(1)'},
+                 {opacity:.3,transform:'scale(1.07)'}],
+                {duration:450,iterations:Infinity,direction:'alternate'}
+              );
+              b.addEventListener('click',()=>anim.cancel(),{once:true});
+            }}
+          ],'erro');
+        if(retornoConf.campo!=='matricula')
+          modal.querySelector('.modalFechar').style.display='none';
+        return;
+      }
+    }catch(e){
+      pararConf();
+    }
+  }
   if(dados.vindoVinculum!=='SIM'&&!window.avisoVinculumOk){
     mostrarMsg('Atenção Usuário',
       'Ao salvar, seu cadastro também será feito no Vinculum, com a mesma matrícula e a mesma senha.\n\n' +
@@ -888,6 +927,7 @@ function perguntarVinculum(){
     {texto:'Não tenho',classe:'btnModalCancelar',acao:naoTemVinculum},
     {texto:'Tenho',classe:'btnModalOk',acao:pedirCpfVinculum}
   ],'erro');
+  modal.querySelector('.modalFechar').style.display='none';
 }
 
 function naoTemVinculum(){
@@ -895,8 +935,7 @@ function naoTemVinculum(){
     'Você precisa fazer o teste do discipulado independente de qualquer circunstância. É uma questão de investimento e apoio ao ministério ADMIP.\n\n' +
     'Para mais informações, contate o Pr. Eliezer ou os administradores.',
     [
-      {texto:'Fazer o cadastro aqui',classe:'btnModalCancelar',acao:()=>irParaCampo('diaConversao')},
-      {texto:'Ir para o Vinculum',classe:'btnModalOk',acao:()=>window.open('https://htecsistema.github.io/ST-VINCULUM/','_blank')}
+    {texto:'Fazer o cadastro aqui',classe:'btnModalOk',acao:()=>irParaCampo('diaConversao')}
     ],'erro');
   modal.querySelectorAll('button,span,div,a').forEach(el=>{
     const t=el.textContent.trim();
@@ -913,12 +952,12 @@ function pedirCpfVinculum(){
   campo.value=$('cpf').value;
   campo.style.cssText='margin-top:12px;text-align:center;font-size:18px;height:48px';
   mostrarMsg('Vinculum','Informe seu CPF e clique em buscar.',[
-    {texto:'Cancelar',classe:'btnModalCancelar'},
+    {texto:'Cancelar',classe:'btnModalCancelar',acao:perguntarVinculum},
     {texto:'Buscar',classe:'btnModalOk',acao:async()=>{
       const cpf=campo.value.replace(/\D/g,'');
       if(cpf.length!==11||!cpfValido(cpf)){
         mostrarMsg('Vinculum','Esse CPF não é válido. Confira os números digitados.',[
-          {texto:'Cancelar',classe:'btnModalCancelar'},
+          {texto:'Cancelar',classe:'btnModalCancelar',acao:perguntarVinculum},
           {texto:'Tentar de novo',classe:'btnModalOk',acao:pedirCpfVinculum}
         ],'erro');
         return;
@@ -946,6 +985,7 @@ function pedirCpfVinculum(){
       }
     }}
   ]);
+  modal.querySelector('.modalFechar').style.display='none';
   modal.querySelector('.modalCaixa').insertBefore(campo,modal.querySelector('.modalBotoes'));
   campo.addEventListener('input',()=>{
     let v=campo.value.replace(/\D/g,'').slice(0,11);
